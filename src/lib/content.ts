@@ -18,6 +18,7 @@ import {
   DEFAULT_LOCALE,
   LOCALES,
   LOCALE_STATIC_ROUTES,
+  assertHomepageTranslated,
   pathIn,
   type Locale,
 } from './locale';
@@ -707,7 +708,7 @@ async function fetchTranslatedPaths(locale: Locale): Promise<string[]> {
       ...landingSlugs.map((s) => pathIn(`/legal-services/${s}`, locale)),
     );
   }
-  return paths;
+  return assertHomepageTranslated(locale, paths);
 }
 
 

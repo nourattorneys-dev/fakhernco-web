@@ -256,3 +256,74 @@ export function alternatesFor(path: string, available: Iterable<Locale>) {
   // themselves.
   return { canonical: path, languages };
 }
+
+/**
+ * The languages the header offers.
+ *
+ * German was held back here while its content was still landing: the pages
+ * existed but the header advertised an English/Arabic choice only, so the
+ * whole German site was reachable by URL and by nothing a reader could click.
+ * The content is complete on both sides now — /de has its own homepage entry,
+ * the same as Arabic — so it is advertised.
+ *
+ * Still deliberately a separate list from LOCALES. This one answers "what does
+ * the header put in front of a reader", which is an editorial decision; LOCALES
+ * answers "what does the routing understand", which is not.
+ */
+export const SWITCHER_LOCALES = ['en', 'ar', 'de'] as const satisfies readonly Locale[];
+
+/**
+ * Which languages the switcher may offer for `pathname`, and where each goes.
+ *
+ * Extracted from the component so it can be tested without rendering React.
+ * This decision has now been wrong in production three times — twice as a
+ * silently missing homepage switcher, once as a whole language nobody could
+ * reach — and every one of those was a pure data question wearing a component's
+ * clothes. See scripts/verify-switcher.mjs.
+ *
+ * The default locale is offered unconditionally: English is the baseline and
+ * every route has one. Every other locale must prove the exact target path
+ * exists, so the switcher never offers a reader a 404 or an empty shell.
+ */
+export function switcherTargets(
+  pathname: string,
+  translated: Partial<Record<Locale, string[]>>,
+): { locale: Locale; target: string }[] {
+  const current = localeOf(pathname);
+  return SWITCHER_LOCALES.filter((locale) => locale !== current)
+    .map((locale) => ({ locale, target: pathIn(pathname, locale) }))
+    .filter(
+      ({ locale, target }) =>
+        locale === DEFAULT_LOCALE || (translated[locale] ?? []).includes(target),
+    );
+}
+
+/**
+ * Reject a translated-path list that cannot be true.
+ *
+ * Strapi answers a bad request with an empty 200, not an error, so a degraded
+ * response is indistinguishable from "this locale has no content" to every
+ * caller above. That is the shape of the switcher bug that has now shipped
+ * three times: the list comes back short, the switcher reads it as "there is
+ * no Arabic version of this page", renders nothing, and Next caches THAT — so
+ * one bad CMS answer during a build becomes a permanently switcher-less page.
+ *
+ * The homepage is the assertion worth making because it is the one route we
+ * know exists in every locale that has a route group at all: LOCALE_STATIC_ROUTES
+ * lists '/' for it, and both ar and de carry a `home` entry in `pages`. If it is
+ * missing, the response is wrong, not the CMS content.
+ *
+ * Throwing beats returning a short list for the same reason the retry above
+ * throws: at build time it fails loudly instead of shipping a degraded site,
+ * and at runtime Next keeps serving the last good render rather than replacing
+ * it with a worse one.
+ */
+export function assertHomepageTranslated(locale: Locale, paths: string[]): string[] {
+  if (!LOCALE_STATIC_ROUTES[locale].includes('/')) return paths;
+  const home = pathIn('/', locale);
+  if (paths.includes(home)) return paths;
+  throw new Error(
+    `[content] ${locale} came back without its homepage (${home}) among ${paths.length} ` +
+      `translated paths. Refusing to cache a page whose language switcher would be wrong.`,
+  );
+}
