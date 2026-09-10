@@ -31,16 +31,24 @@ export async function generateMetadata({
   if (!found) return {};
   return {
     /*
-      The category name alone, with no "— Legal Insights" section label.
+      "Articles" is NOT decoration — it is what keeps this title unique.
 
-      The layout template already appends "— Fakher & Co", so a second suffix
-      cost 31 characters before the name itself was counted, and five of the
-      seven categories then ran past the ~60 Google renders — the longest at 75.
-      What gets cut is the tail, so the firm's own name was the part going
-      missing. The section context is not lost: it is in the description below,
-      the breadcrumb, and the URL.
+      Two category slugs collide with practice-area slugs of the SAME NAME
+      (company-formation-corporate-services, litigation-dispute-resolution),
+      per the note above about why these archives are namespaced. So the bare
+      category name gives /legal-insights/litigation-dispute-resolution and
+      /litigation-dispute-resolution byte-identical titles, and search engines
+      are left guessing which to rank. That is a real error; length is only a
+      display warning. Do not shorten this to `found.name`.
+
+      It used to read "— Legal Insights", which was unique but spent 17
+      characters on top of the template's "— Fakher & Co": five of the seven
+      titles then ran past the ~60 Google renders, the longest at 75, and what
+      truncation cuts is the tail — the firm's own name. " Articles" costs 9
+      instead, so only the two longest overrun, and only slightly. The word
+      also matches the description below, which already counts articles.
     */
-    title: found.name,
+    title: `${found.name} Articles`,
     description: `${found.count} articles on ${found.name.toLowerCase()} from Fakher & Co, UAE.`,
     alternates: { canonical: `/legal-insights/${category}` },
   };
