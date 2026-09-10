@@ -230,9 +230,20 @@ async function main() {
   }
 
   for (const p of plans) {
+    // slug is carried explicitly because it is a LOCALISED field on `page`:
+    // a brand-new locale does not inherit the English value, it starts null,
+    // and `slug` is required — so a payload of title+blocks alone fails
+    // validation with "slug must be a `string` type ... was: `null`". That is
+    // why this script had never actually written anything, and why the two
+    // pages it exists to create were still 404s.
+    //
+    // The Arabic URL is deliberately the same token as English (/ar/about-us).
+    // Localising the slug as well would be a separate decision about Arabic
+    // URLs across the whole site, not something to introduce one page at a
+    // time — and every existing ar page already mirrors the English slug.
     const res = await cms(`pages/${p.documentId}?locale=${LOCALE}`, {
       method: 'PUT',
-      body: JSON.stringify({ data: { title: p.title, blocks: p.blocks } }),
+      body: JSON.stringify({ data: { title: p.title, slug: p.slug, blocks: p.blocks } }),
     });
     if (!res.ok) {
       console.error(`  FAIL ${p.slug}: HTTP ${res.status} ${JSON.stringify(res.body?.error ?? '').slice(0, 200)}`);
