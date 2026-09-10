@@ -16,13 +16,29 @@ curl -s https://fakhernco.com/api/version   # commit must match your HEAD
 
 ```bash
 STRAPI_URL=https://cms.fakhernco.com SITE_URL=https://fakhernco.com \
-BUILD_CPUS=4 BUILD_PAGE_CONCURRENCY=4 npm run build:fresh
+BUILD_CPUS=2 BUILD_PAGE_CONCURRENCY=2 npm run build:fresh
 ```
 
 **The build is CMS-bound, not CPU-bound.** The CMS is a 2 GB shared box.
 Uncapped, nine workers open ~72 concurrent connections and the build dies with
 ETIMEDOUT. `BUILD_PAGE_CONCURRENCY` is the knob that bounds connections — lower
 it, never raise it, if the CMS 5xxs mid-build. Do not "optimise" the caps away.
+
+**Both caps are 2, not 4, and that is load-bearing.** At 4 the build 508s.
+The failure does not look like a capacity problem, which is what makes it
+expensive to diagnose: it dies about three seconds into static generation on
+an arbitrary page, and that page serves in ~0.5s if you curl it yourself
+straight afterwards. The cause is the ACCOUNT, not the request — CloudLinux
+answers 508 for CPU as readily as for memory, so once a build pushes the
+account past its allowance every request 508s at once, dozens of unrelated
+endpoints in the same second. Retrying through it does not help and mildly
+hurts, since the retries are more load on a throttled account.
+
+At 2 the build walks 381 pages in 50s at a steady ~95 pages per 11s with
+literally zero 508s. Treat a build that dies seconds in on a random page as
+this, not as a problem with that page. Note also that a build at 4 sometimes
+PASSES — it passed three minutes before an identical one failed — so a single
+green build is not evidence the caps can be raised.
 
 `STRAPI_URL` is required at build time (next.config.ts throws without it) AND
 at runtime (missing turns every 404 into a 500).
