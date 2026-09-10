@@ -30,7 +30,17 @@ export async function generateMetadata({
   const found = (await getCategories()).find((c) => c.slug === category);
   if (!found) return {};
   return {
-    title: `${found.name} — Legal Insights`,
+    /*
+      The category name alone, with no "— Legal Insights" section label.
+
+      The layout template already appends "— Fakher & Co", so a second suffix
+      cost 31 characters before the name itself was counted, and five of the
+      seven categories then ran past the ~60 Google renders — the longest at 75.
+      What gets cut is the tail, so the firm's own name was the part going
+      missing. The section context is not lost: it is in the description below,
+      the breadcrumb, and the URL.
+    */
+    title: found.name,
     description: `${found.count} articles on ${found.name.toLowerCase()} from Fakher & Co, UAE.`,
     alternates: { canonical: `/legal-insights/${category}` },
   };
