@@ -9,7 +9,7 @@ import {
 import type { Locale } from '@/lib/locale';
 import { href, t } from '@/lib/ui';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { PHONE, WHATSAPP_URL } from '@/lib/contact';
+import { PHONE, WHATSAPP_URL, WHATSAPP_REL } from '@/lib/contact';
 import { WhatsAppGlyph } from '@/components/icons/WhatsAppGlyph';
 import { NavGroup } from './NavGroup';
 
@@ -138,7 +138,7 @@ export async function Header({ locale = 'en' }: { locale?: Locale } = {}) {
           <a
             href={WHATSAPP_URL(s.whatsappPrefill)}
             target="_blank"
-            rel="noopener noreferrer"
+            rel={WHATSAPP_REL}
             aria-label={s.whatsappLabel}
             className="hidden items-center gap-2 bg-ink px-5 py-2.5 font-display text-sm font-700 text-white transition-colors hover:bg-ink-2 sm:flex"
           >

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Landing } from '@/lib/content';
-import { PHONE, TEL_HREF, WHATSAPP_URL } from '@/lib/contact';
+import { PHONE, TEL_HREF, WHATSAPP_URL, WHATSAPP_REL } from '@/lib/contact';
 import { WhatsAppGlyph } from '@/components/icons/WhatsAppGlyph';
 import { href, t } from '@/lib/ui';
 import { pathIn, type Locale } from '@/lib/locale';
@@ -66,7 +66,7 @@ export async function LandingIndex({
             <a
               href={WHATSAPP_URL(s.helloLawyer)}
               target="_blank"
-              rel="noopener noreferrer"
+              rel={WHATSAPP_REL}
               className="flex items-center gap-2 border border-white/70 px-6 py-3.5 font-display text-sm font-700 text-white transition-colors hover:bg-white hover:text-ink"
             >
               <WhatsAppGlyph className="h-5 w-5 shrink-0 text-whatsapp" />

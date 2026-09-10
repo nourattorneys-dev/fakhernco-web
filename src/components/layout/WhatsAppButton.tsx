@@ -1,6 +1,6 @@
 import type { Locale } from '@/lib/locale';
 import { t } from '@/lib/ui';
-import { WHATSAPP_URL } from '@/lib/contact';
+import { WHATSAPP_URL, WHATSAPP_REL } from '@/lib/contact';
 import { WhatsAppGlyph } from '@/components/icons/WhatsAppGlyph';
 
 /**
@@ -38,7 +38,7 @@ export function WhatsAppButton({ locale = 'en' }: { locale?: Locale }) {
       data-whatsapp-fab
       href={WHATSAPP_URL(s.whatsappPrefill)}
       target="_blank"
-      rel="noopener noreferrer"
+      rel={WHATSAPP_REL}
       aria-label={s.whatsappLabel}
       title={s.whatsappLabel}
       className="

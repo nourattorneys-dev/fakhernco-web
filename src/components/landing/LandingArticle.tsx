@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import type { Block, Landing } from '@/lib/content';
 import { ContactForm } from '@/components/ContactForm';
-import { PHONE, TEL_HREF, WHATSAPP_URL } from '@/lib/contact';
+import { PHONE, TEL_HREF, WHATSAPP_URL, WHATSAPP_REL } from '@/lib/contact';
 import { WhatsAppGlyph } from '@/components/icons/WhatsAppGlyph';
 import { StickyActionBar } from '@/components/layout/StickyActionBar';
 import { t } from '@/lib/ui';
@@ -51,7 +51,7 @@ function InlineCta({
         <a
           href={WHATSAPP_URL(s.askAbout(service))}
           target="_blank"
-          rel="noopener noreferrer"
+          rel={WHATSAPP_REL}
           className="flex items-center gap-2 border border-ink px-5 py-3 font-display text-sm font-700 text-ink transition-colors hover:bg-surface"
         >
           <WhatsAppGlyph className="h-5 w-5 shrink-0 text-whatsapp" />
@@ -205,7 +205,7 @@ export function LandingArticle({
             <a
               href={WHATSAPP_URL(s.askAbout(page.title))}
               target="_blank"
-              rel="noopener noreferrer"
+              rel={WHATSAPP_REL}
               className="flex items-center gap-2 bg-whatsapp px-6 py-3.5 font-display text-sm font-700 text-ink transition-colors hover:bg-whatsapp-dark"
             >
               <WhatsAppGlyph className="h-5 w-5 shrink-0" />
@@ -244,7 +244,7 @@ export function LandingArticle({
               <a
                 href={WHATSAPP_URL(s.askAbout(page.title))}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel={WHATSAPP_REL}
                 className="flex items-center gap-2 border border-ink px-5 py-2.5 font-display text-sm font-700 text-ink transition-colors hover:bg-surface-alt"
               >
                 <WhatsAppGlyph className="h-5 w-5 shrink-0 text-whatsapp" />
@@ -344,7 +344,7 @@ export function LandingArticle({
             <a
               href={WHATSAPP_URL(s.askAbout(page.title))}
               target="_blank"
-              rel="noopener noreferrer"
+              rel={WHATSAPP_REL}
               className="flex items-center gap-2 border border-white/70 px-6 py-3.5 font-display text-sm font-700 text-white transition-colors hover:bg-white hover:text-ink"
             >
               <WhatsAppGlyph className="h-5 w-5 shrink-0 text-whatsapp" />
