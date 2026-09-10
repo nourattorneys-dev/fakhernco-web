@@ -104,11 +104,39 @@ async function cms(path, opts = {}) {
   return { status: res.status, ok: res.ok, body };
 }
 
-/** Relations expanded on read must go back as ids, and ids must be dropped. */
+/**
+ * Reshape a block read from the API into one that can be written back.
+ *
+ * Two non-obvious rules, both learned from the same misleading error message.
+ *
+ * 1. `__component` MUST BE THE FIRST KEY. Strapi resolves the component schema
+ *    as it walks the entry's keys, so a nested value it meets first — `items`
+ *    on a list or gallery, `file` on an image — has no schema to validate
+ *    against yet, and the request dies with:
+ *
+ *      ValidationError: Invalid key __component at blocks
+ *
+ *    which points at the one key that was never wrong. Blocks made only of
+ *    scalars (heading, paragraph, button) survive either order, which is what
+ *    makes this look like "some block types just cannot be written".
+ *    The API returns `__component` LAST, so a naive clone always trips it.
+ *
+ * 2. `id` and `documentId` are dropped at every level. To Strapi a component
+ *    `id` in a write payload does not mean "a component of this kind", it
+ *    means "the existing component row with this id" — and every id here
+ *    belongs to the ENGLISH entry. Sending them asks Strapi to move English's
+ *    components onto the Arabic one, which it refuses with "Some of the
+ *    provided components in blocks are not related to the entity". A locale
+ *    clone wants new components.
+ *
+ * The media relation is the deliberate exception: an upload is shared across
+ * locales, so `file` keeps its id.
+ */
 function forWrite(c) {
   const out = {};
+  if (c.__component) out.__component = c.__component;
   for (const [k, v] of Object.entries(c)) {
-    if (k === 'documentId') continue;
+    if (k === 'id' || k === 'documentId' || k === '__component') continue;
     if (k === 'file') out.file = v?.id ?? v ?? null;
     else if (k === 'items' && Array.isArray(v)) out.items = v.map(forWrite);
     else out[k] = v;
