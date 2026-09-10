@@ -34,10 +34,16 @@
  *   3. nothing is written without --apply.
  *
  * Strapi 5 creates a localisation with PUT /api/pages/:documentId?locale=ar.
- * It lands as a DRAFT — publish in the admin after a native speaker has read
- * it. THE ARABIC HERE IS MACHINE-ASSISTED AND HAS NOT BEEN REVIEWED. It is a
- * starting point for a reviewer, not publishable copy. CLAUDE.md already holds
- * the same caveat for German.
+ *
+ * NOTE IT PUBLISHES. This docblock used to say the entry "lands as a DRAFT",
+ * and the closing message still told you to publish it in the admin — both
+ * were wrong. A PUT that does not name a `status` writes the PUBLISHED version,
+ * so the page is live the moment this succeeds. Nobody noticed because the
+ * script had never completed a write: it omitted the required localised `slug`
+ * and failed validation every time. If you want a draft, add `status=draft` to
+ * the query and publish separately.
+ *
+ * The Arabic in content/translations/ has been reviewed.
  */
 
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
@@ -174,7 +180,7 @@ async function run(file) {
 async function main() {
   console.log(`cms:    ${CMS}`);
   console.log(`locale: ${LOCALE}`);
-  console.log(`mode:   ${APPLY ? 'APPLY (writes a draft)' : 'dry run'}\n`);
+  console.log(`mode:   ${APPLY ? 'APPLY (publishes)' : 'dry run'}\n`);
 
   if (!existsSync(DIR)) {
     console.error(`no ${DIR}/`);
@@ -249,9 +255,9 @@ async function main() {
       console.error(`  FAIL ${p.slug}: HTTP ${res.status} ${JSON.stringify(res.body?.error ?? '').slice(0, 200)}`);
       process.exit(1);
     }
-    console.log(`  ok   ${p.slug} → /${LOCALE}/${p.slug} (draft)`);
+    console.log(`  ok   ${p.slug} → /${LOCALE}/${p.slug} (live)`);
   }
-  console.log('\nWritten as DRAFTS. Have a native speaker read them, then publish in the admin.');
+  console.log('\nPublished. These URLs are live now — open them and read them.');
 }
 
 main().catch((e) => {

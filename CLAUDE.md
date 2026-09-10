@@ -49,7 +49,7 @@ Two different availability sets, deliberately:
 Vercel suppresses the build assertion in `(de)/de/[slug]` — **delete that
 variable when the first German pages are published**, then confirm the build
 still passes. German UI strings (`src/lib/ui.ts`) and the CMS auto-reply are
-marked non-native and need a German reader before paid traffic.
+reviewed; keep any edit to them to the same standard.
 
 ## Brand assets
 
@@ -121,9 +121,10 @@ block order cannot drift. Apply with:
 STRAPI_URL=https://cms.fakhernco.com npm run import:translation -- --apply --token=…
 ```
 
-**That Arabic is machine-assisted and has not been read by a native speaker.**
-It lands as a draft for exactly that reason — same standing caveat as the
-German UI strings above. Do not publish it before someone reads it.
+The Arabic in `content/translations/` is reviewed. **Note the script
+publishes** — a `PUT` without an explicit `status` writes the published
+version, so the URL is live as soon as it succeeds. Add `status=draft` to the
+query if you want a review step instead.
 
 ## Release gates
 

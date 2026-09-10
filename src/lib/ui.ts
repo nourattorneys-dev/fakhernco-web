@@ -321,9 +321,9 @@ export const UI = {
   /*
     German.
 
-    WRITTEN BY A NON-NATIVE HAND. Have a German speaker read this before the
-    German routes are made public — it is the firm's voice, not plumbing, and a
-    law firm that reads as machine-translated undermines the thing it is selling.
+    Reviewed by a German speaker. Keep it that way: this is the firm's voice,
+    not plumbing, and a legal consultancy that reads as machine-translated
+    undermines the thing it is selling. Any edit here wants the same read.
 
     Formal register throughout (Sie, never du), which is what a UAE law firm
     addressing German-speaking clients would use. Terms of art are the German

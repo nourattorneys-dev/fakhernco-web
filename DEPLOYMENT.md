@@ -308,13 +308,12 @@ form sends the German auto-reply, and the build stays green.
 Batch size is not fussiness. The build is CMS-bound, and every translated page
 adds routes and Strapi round trips to it.
 
-### The German copy needs a native reader
+### The German copy is the firm's voice
 
-The UI strings in `src/lib/ui.ts` and the auto-reply in the CMS controller were
-written by a non-native hand, and both say so where they are defined. They are
-chrome and transactional email rather than page copy, but they are still the
-firm's voice — have a German speaker read them before any paid traffic points at
-`/de`.
+The UI strings in `src/lib/ui.ts` and the auto-reply in the CMS controller are
+reviewed. They are chrome and transactional email rather than page copy, but
+they still speak as the firm — hold any edit to them to the same standard
+rather than translating a string in isolation.
 
 ## Adding a route or a redirect
 
