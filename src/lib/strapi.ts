@@ -79,6 +79,36 @@ export const STRUCTURE_REVALIDATE = Number(process.env.STRAPI_STRUCTURE_REVALIDA
 
 type FetchOpts = { revalidate?: number; tags?: string[] };
 
+/*
+  Statuses worth trying again, and the waits between tries.
+
+  The CMS is a 2GB CloudLinux account, and CloudLinux answers 508 "Resource
+  Limit Is Reached" for CPU, memory, I/O **or entry processes** — the last of
+  which counts concurrent requests, so a burst trips it even when the box is
+  nowhere near out of memory. Measured behaviour: it serves in ~0.45s, then
+  stalls hard for tens of seconds, then recovers on its own. One sample in a
+  two-minute probe timed out at 25s with the ones either side under half a
+  second.
+
+  Untreated, that arithmetic is brutal. A build renders 381 pages over a
+  minute or more, so crossing at least one stall is close to certain, and a
+  single throw aborts the whole export — which is exactly how three
+  consecutive production deploys died, each on a different arbitrary page
+  (/mediation-uae, /skp-business-federation), three seconds into generation.
+  It is not a page problem: every one of those URLs returns 200 in ~0.5s when
+  asked on its own.
+
+  So the waits are sized to OUTLAST a stall rather than to be polite: ~21s of
+  patience in total, where the old 750ms retry in getTranslatedPaths was short
+  enough that both of its attempts landed inside the same stall.
+
+  4xx is deliberately absent. 404 is load-bearing — it is how an untranslated
+  page is detected — and retrying it would turn every such lookup into a 21s
+  pause.
+*/
+const RETRY_STATUS = new Set([408, 425, 429, 500, 502, 503, 504, 508]);
+const RETRY_WAITS_MS = [1_500, 5_000, 15_000];
+
 export async function strapiFetch<T>(
   path: string,
   params: Record<string, string | number> = {},
@@ -88,16 +118,56 @@ export async function strapiFetch<T>(
   // Strapi's bracket syntax is passed through verbatim — no qs dependency.
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
 
-  const res = await fetch(url, {
-    headers: TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {},
-    next: {
-      revalidate: opts.revalidate ?? REVALIDATE,
-      ...(opts.tags ? { tags: opts.tags } : {}),
-    },
-  });
+  const where = url.pathname + url.search;
+  let last: unknown;
 
-  if (!res.ok) throw new StrapiError(res.status, url.pathname + url.search);
-  return res.json() as Promise<T>;
+  for (let attempt = 0; attempt <= RETRY_WAITS_MS.length; attempt += 1) {
+    if (attempt > 0) {
+      /*
+        Jittered, because the build runs four workers against one box. Without
+        it a stall synchronises them: all four fail together, all four sleep
+        the same 1.5s, and all four retry in the same instant — recreating the
+        burst that caused the 508 and turning a recoverable stall into a
+        thundering herd.
+      */
+      const base = RETRY_WAITS_MS[attempt - 1];
+      await new Promise((r) => setTimeout(r, base + Math.random() * base * 0.5));
+    }
+
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        headers: TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {},
+        next: {
+          revalidate: opts.revalidate ?? REVALIDATE,
+          ...(opts.tags ? { tags: opts.tags } : {}),
+        },
+      });
+    } catch (err) {
+      // A stall long enough to abort the connection surfaces here rather than
+      // as a status, and it means the same thing. Same treatment.
+      last = err;
+      continue;
+    }
+
+    if (res.ok) return res.json() as Promise<T>;
+    if (!RETRY_STATUS.has(res.status)) throw new StrapiError(res.status, where);
+    last = new StrapiError(res.status, where);
+  }
+
+  /*
+    Out of patience. Report how hard we tried, because the bare "Strapi 508"
+    this used to throw reads as "the CMS is down" when it is very often "the
+    CMS was busy for twenty seconds" — and those two want completely
+    different responses from whoever is reading the build log.
+  */
+  const tries = RETRY_WAITS_MS.length + 1;
+  console.error(
+    `[strapi] ${where} failed ${tries}x over ~${Math.round(
+      RETRY_WAITS_MS.reduce((a, b) => a + b, 0) / 1000,
+    )}s — giving up. Last: ${last instanceof Error ? last.message : String(last)}`,
+  );
+  throw last instanceof Error ? last : new StrapiError(0, where);
 }
 
 /** Walk every page of a collection. Strapi caps page size, so this matters. */

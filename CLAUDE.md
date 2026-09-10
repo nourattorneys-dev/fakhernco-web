@@ -45,11 +45,13 @@ Two different availability sets, deliberately:
 - `getTranslatedPaths(locale)` — CMS only. What the language switcher and
   `localesFor()`/hreflang consult, so an empty shell is never advertised.
 
-**German has no content yet.** `/de` is a noindex shell. `ALLOW_EMPTY_DE=1` in
-Vercel suppresses the build assertion in `(de)/de/[slug]` — **delete that
-variable when the first German pages are published**, then confirm the build
-still passes. German UI strings (`src/lib/ui.ts`) and the CMS auto-reply are
-reviewed; keep any edit to them to the same standard.
+**German is live and indexed.** `/de/*` serves real translated content and is
+advertised in hreflang. It used to be a noindex shell held back by
+`ALLOW_EMPTY_DE=1`; that variable is gone from the Vercel project and the
+assertion in `(de)/de/[slug]` is load-bearing again — if a German page ever
+comes back empty, the build is supposed to fail rather than ship it. German UI
+strings (`src/lib/ui.ts`) and the CMS auto-reply are reviewed; keep any edit to
+them to the same standard.
 
 ## Brand assets
 
