@@ -98,16 +98,23 @@ type FetchOpts = { revalidate?: number; tags?: string[] };
   It is not a page problem: every one of those URLs returns 200 in ~0.5s when
   asked on its own.
 
-  So the waits are sized to OUTLAST a stall rather than to be polite: ~21s of
+  So the waits are sized to OUTLAST a stall rather than to be polite: ~53s of
   patience in total, where the old 750ms retry in getTranslatedPaths was short
   enough that both of its attempts landed inside the same stall.
+
+  It was ~21s and that was not enough. A build at concurrency 2 reached 285 of
+  381 pages and then lost exactly THREE requests out of roughly eight hundred —
+  the retries absorbed every other stall, and those three each burned all four
+  attempts and gave up. One lost request fails the whole export, so the last
+  wait is the one that matters: it has to be longer than the worst stall, not
+  the typical one. 30s covers the 25s timeout actually observed while probing.
 
   4xx is deliberately absent. 404 is load-bearing — it is how an untranslated
   page is detected — and retrying it would turn every such lookup into a 21s
   pause.
 */
 const RETRY_STATUS = new Set([408, 425, 429, 500, 502, 503, 504, 508]);
-const RETRY_WAITS_MS = [1_500, 5_000, 15_000];
+const RETRY_WAITS_MS = [1_500, 5_000, 15_000, 30_000];
 
 export async function strapiFetch<T>(
   path: string,
