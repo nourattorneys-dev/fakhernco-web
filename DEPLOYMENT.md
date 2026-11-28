@@ -320,7 +320,7 @@ rather than translating a string in isolation.
 Both `generateStaticParams` and the redirect map are build-time. `[slug]` uses
 `dynamicParams` defaults, so new CMS entries appear via ISR — but a new
 **redirect** requires a rebuild, because `src/lib/redirects.json` is imported
-by the middleware at module scope.
+by the proxy (src/proxy.ts, formerly middleware.ts) at module scope.
 
 Regenerate it from the CMS repo rather than hand-editing:
 

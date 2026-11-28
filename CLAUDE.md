@@ -167,3 +167,29 @@ compares production against your local sqlite CMS and false-passes.
 - A trailing space/slash in `STRAPI_URL` breaks every image, not the API.
 
 Full history and the DNS/cutover runbook: `DEPLOYMENT.md`.
+
+## Back from WordPress (Nov 2026)
+
+The site ran on WordPress again from mid-September to late November 2026.
+Branch `wp-parity` brings this app level with what WordPress gained meanwhile.
+Content comes in through `fakhernco-cms/migration/scripts/sync-from-wp.mjs`.
+
+- **Arabic articles:**
+  - `/ar/legal-insights`, its numbered pages and category archives exist.
+  - One implementation lives in `src/components/insights/InsightsViews.tsx`.
+  - Title cards are English text, so they show on English listings and
+    English og:image only.
+- **Achievements:** `HIDDEN_FROM_INDEX` in `content.ts` keeps the category out of
+  listings. It has its own archive, linked from the Legal Insights menu.
+- **Team grid:** `TeamSection` renders the CMS team-member collection on
+  `/meet-your-advocates`.
+- **Google tags:**
+  - `GT-NN6G692R` (`NEXT_PUBLIC_GOOGLE_TAG_ID`) plus Tag Manager `GTM-TM4BTKX6`
+    (`NEXT_PUBLIC_GTM_ID`), both production only.
+  - The container's Ads conversions fire on `tel:` links, links containing
+    "send", and the dataLayer event `contact`. Keep `WHATSAPP_URL` on
+    api.whatsapp.com/send and the `contact` push in ContactForm.
+- **Release gate:** `SITE=… node scripts/verify-wp-parity.mjs` checks every URL
+  in WordPress's sitemaps (cached in `scripts/.wp-sitemap-urls.json`; 482 URLs).
+  Each one must end on a 200, in one hop. Trailing slashes are stripped in
+  `src/proxy.ts` (`skipTrailingSlashRedirect`), in the same hop as legacy rules.

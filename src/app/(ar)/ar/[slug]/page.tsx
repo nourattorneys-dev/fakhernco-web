@@ -65,7 +65,8 @@ export async function generateMetadata({
       type: doc.kind === 'post' ? 'article' : 'website',
       siteName: 'مكتب فاخر ومشاركوه',
       // The article's title card, as on WordPress.
-      images: [doc.image ? { url: doc.image.src, width: doc.image.width, height: doc.image.height } : DEFAULT_OG_IMAGE],
+      // Not the article's title card: its text is the English title.
+      images: [DEFAULT_OG_IMAGE],
     },
   };
 }

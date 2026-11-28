@@ -21,22 +21,34 @@ type Rule = { source: string; destination: string | null; status: number; reason
 
 const MAP = new Map<string, Rule>((rules as Rule[]).map((r) => [r.source, r]));
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Normalise the trailing slash so /litigation/ and /litigation both match.
   const key = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
   const rule = MAP.get(key);
-  if (!rule) return NextResponse.next();
+  if (!rule) {
+    /*
+      The trailing-slash redirect lives here, not in Next's router
+      (skipTrailingSlashRedirect in next.config.ts), so a legacy URL takes ONE
+      hop. Every WordPress URL ends in a slash: with the router doing it,
+      /litigation/ went 308 → /litigation → 301 → /litigation-dispute-
+      resolution, a chain on every old link, bookmark and ad.
+    */
+    if (key !== pathname) {
+      // A plain URL, not nextUrl.clone(): NextURL keeps the original trailing
+      // slash when the router's own redirect is skipped, which made this an
+      // infinite /about-us/ → /about-us/ loop.
+      return NextResponse.redirect(new URL(`${key}${request.nextUrl.search}`, request.url), 308);
+    }
+    return NextResponse.next();
+  }
 
   if (rule.status === 410 || !rule.destination) {
     return new NextResponse(null, { status: 410, statusText: 'Gone' });
   }
 
-  const url = request.nextUrl.clone();
-  url.pathname = rule.destination;
-  url.search = request.nextUrl.search;
-  return NextResponse.redirect(url, 301);
+  return NextResponse.redirect(new URL(`${rule.destination}${request.nextUrl.search}`, request.url), 301);
 }
 
 export const config = {

@@ -15,15 +15,26 @@ import { t } from '@/lib/ui';
  */
 export function InsightGrid({ posts, locale = DEFAULT_LOCALE }: { posts: Summary[]; locale?: Locale }) {
   const s = t(locale);
+  /*
+    The title cards carry the ENGLISH title as text in the image, so they are
+    shown on English listings only; elsewhere the cards are text-only rather
+    than an Arabic title under an English one.
+  */
+  const showImages = locale === DEFAULT_LOCALE;
   return (
-    <ul className="grid gap-px border border-line bg-line md:grid-cols-2 lg:grid-cols-3">
+    /*
+      Cell borders rather than a 1px gap over a grey background: with the gap
+      trick, a short last row (or a one-article archive such as Achievements)
+      showed its empty cells as solid grey blocks.
+    */
+    <ul className="grid border-s border-t border-line md:grid-cols-2 lg:grid-cols-3">
       {posts.map((post, i) => (
-        <li key={post.slug} className="bg-surface">
+        <li key={post.slug} className="border-e border-b border-line bg-surface">
           <Link
             href={pathIn(`/${post.slug}`, locale)}
             className="group flex h-full flex-col transition-colors hover:bg-surface-alt"
           >
-            {post.image && (
+            {showImages && post.image && (
               <Image
                 src={post.image.src}
                 alt=""

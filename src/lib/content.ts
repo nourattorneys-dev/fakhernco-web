@@ -798,15 +798,19 @@ async function fetchTranslatedPaths(locale: Locale): Promise<string[]> {
     its articles in November 2026; German has none (its /de/legal-insights is
     a CMS page and arrives through `pages` above).
   */
-  if (posts.length && !paths.includes(pathIn('/legal-insights', locale))) {
+  if (posts.length) {
     const categories = await strapiFetchAll<{ slug: string; posts?: unknown[] }>(
       'categories',
       { 'fields[0]': 'slug', 'populate[posts][fields][0]': 'slug', locale },
       100,
       opts,
     );
+    // The hub may already be listed, from a CMS page of the same slug. The
+    // archives must be added either way — gating them on the hub's absence
+    // dropped their hreflang whenever such a page existed.
+    const hub = pathIn('/legal-insights', locale);
+    if (!paths.includes(hub)) paths.push(hub);
     paths.push(
-      pathIn('/legal-insights', locale),
       ...categories
         .filter((c) => c.slug && (c.posts ?? []).length > 0)
         .map((c) => pathIn(`/legal-insights/${c.slug}`, locale)),

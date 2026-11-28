@@ -227,6 +227,10 @@ export default function config(phase: string): NextConfig {
       ABSENT on fakhernco.com — because a regex that matched both would quietly
       deindex the firm.
     */
+    // The trailing-slash redirect is done by src/proxy.ts, in the same hop as
+    // the legacy-URL redirects. See the note there.
+    skipTrailingSlashRedirect: true,
+
     async headers() {
       return [
         {
