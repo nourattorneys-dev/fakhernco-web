@@ -6,6 +6,7 @@ import { breadcrumbSchema } from '@/lib/schema';
 import { LOCALE_DATE, pathIn, type Locale } from '@/lib/locale';
 import { t } from '@/lib/ui';
 import type { Doc } from '@/lib/content';
+import { TEAM_PAGE_SLUG, TeamSection } from '@/components/TeamSection';
 
 /**
  * A document page for a NON-DEFAULT locale.
@@ -119,6 +120,8 @@ export function DocumentArticle({
           )}
         </div>
       </div>
+
+      {doc.slug === TEAM_PAGE_SLUG && <TeamSection locale={locale} />}
 
       <section className="bg-ink">
         <div className="site-container section-tight flex flex-wrap items-center justify-between gap-8">

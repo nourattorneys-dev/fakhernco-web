@@ -14,6 +14,7 @@ import { BlockRenderer } from '@/components/blocks/BlockRenderer';
 import { JsonLd } from '@/components/JsonLd';
 import { articleSchema, breadcrumbSchema, faqSchema, graph, serviceSchema } from '@/lib/schema';
 import { TEL_HREF } from '@/lib/contact';
+import { TEAM_PAGE_SLUG, TeamSection } from '@/components/TeamSection';
 import { DEFAULT_OG_IMAGE } from '@/lib/site';
 
 export const revalidate = 300;
@@ -226,6 +227,8 @@ export default async function DocumentPage({ params }: { params: Promise<{ slug:
           )}
         </aside>
       </div>
+
+      {doc.slug === TEAM_PAGE_SLUG && <TeamSection locale="en" />}
 
       <section className="border-t border-line bg-surface-alt">
         <div className="site-container section-tight flex flex-wrap items-center justify-between gap-6">

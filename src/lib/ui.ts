@@ -110,6 +110,9 @@ export const UI = {
     insightsHeading: 'Guidance on UAE law',
     allArticles: (n: number) => `All ${n} articles`,
 
+    /** The team grid on /meet-your-advocates. */
+    team: { eyebrow: 'Our Team', heading: 'Meet the Team' },
+
     /** The Legal Insights hub, its pages and category archives. */
     insightsList: {
       lead: (posts: number, areas: number) =>
@@ -300,6 +303,9 @@ export const UI = {
     insightsHeading: 'إرشادات في القانون الإماراتي',
     allArticles: (n: number) => `جميع المقالات (${n})`,
 
+    // The firm's own wording from the WordPress team page.
+    team: { eyebrow: 'فريقنا', heading: 'تعرّفوا على فريقنا' },
+
     /*
       Counts are written as "label: n" rather than "n articles": Arabic
       number–noun agreement changes the noun's form with the number (3–10,
@@ -487,6 +493,8 @@ export const UI = {
     // Homepage
     insightsHeading: 'Orientierung im Recht der VAE',
     allArticles: (n: number) => `Alle ${n} Beiträge`,
+
+    team: { eyebrow: 'Unser Team', heading: 'Lernen Sie unser Team kennen' },
 
     /*
       German has no articles of its own; these label the header links, which

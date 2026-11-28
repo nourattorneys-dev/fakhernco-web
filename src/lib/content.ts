@@ -634,6 +634,26 @@ export async function getSiteSettings(locale = 'en'): Promise<SiteSettings> {
 
 export type CategorySummary = { name: string; slug: string; count: number };
 
+export type TeamMember = { name: string; slug: string; role: string | null; photo: MediaImage | null };
+
+/** The firm's consultants, for the team grid, in display order. */
+export async function getTeamMembers(locale = 'en'): Promise<TeamMember[]> {
+  const rows = await strapiFetchAll<Record<string, any>>('team-members', {
+    locale,
+    'fields[0]': 'name',
+    'fields[1]': 'slug',
+    'fields[2]': 'role',
+    'sort[0]': 'order:asc',
+    'populate[photo]': 'true',
+  });
+  return rows.map((r) => ({
+    name: r.name,
+    slug: r.slug,
+    role: r.role ?? null,
+    photo: mediaImage(r.photo, r.name),
+  }));
+}
+
 export async function getCaseStudies(locale = 'en'): Promise<Summary[]> {
   const rows = await strapiFetchAll<Record<string, any>>('case-studies', {
     locale,
