@@ -107,8 +107,14 @@ export function LanguageSwitcher({
     };
   }, [open]);
 
-  // Close when the route changes — the reader picked a language.
-  useEffect(() => setOpen(false), [pathname]);
+  // Close when the route changes — the reader picked a language. Done while
+  // rendering (React's "adjust state when a prop changes" pattern) rather
+  // than in an effect, which would paint the open menu once more first.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
 
   // Which languages this path can actually offer. The rule lives in
   // locale.ts so it can be tested without a browser; see G1/G2 of the

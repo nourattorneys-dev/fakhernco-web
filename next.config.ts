@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { execSync } from "node:child_process";
 
 /**
  * Derive the next/image remote pattern from STRAPI_URL.
@@ -80,8 +81,7 @@ function buildStamp() {
   let commit = process.env.SOURCE_COMMIT ?? process.env.VERCEL_GIT_COMMIT_SHA ?? "";
   if (!commit) {
     try {
-      commit = require("node:child_process")
-        .execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] })
+      commit = execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] })
         .toString()
         .trim();
     } catch {
@@ -233,6 +233,24 @@ export default function config(phase: string): NextConfig {
           source: "/:path*",
           has: [{ type: "host", value: "^.+\\.vercel\\.app$" }],
           headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+        },
+        /*
+          The same five security headers the WordPress site sends (added there
+          2026-11-17), so moving back is not a security regression.
+
+          HSTS without includeSubDomains or preload, deliberately: cms. and
+          dashboard. run on other hosts with their own certificates, and a
+          preload entry cannot be withdrawn quickly if one of them breaks.
+        */
+        {
+          source: "/:path*",
+          headers: [
+            { key: "Strict-Transport-Security", value: "max-age=31536000" },
+            { key: "X-Content-Type-Options", value: "nosniff" },
+            { key: "X-Frame-Options", value: "SAMEORIGIN" },
+            { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+            { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          ],
         },
       ];
     },

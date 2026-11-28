@@ -13,6 +13,8 @@ declare global {
       targetOrName: string | Date,
       params?: Record<string, unknown>,
     ) => void;
+    /** Shared by the Google tag and Tag Manager. May not exist yet. */
+    dataLayer?: unknown[];
   }
 }
 

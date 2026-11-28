@@ -79,7 +79,17 @@ function Prose({
     first pair is skipped — nobody is ready to enquire two paragraphs in — and
     so is the last, because the form itself is immediately below.
   */
-  let seen = 0;
+  // 1-based ordinal of each H2, by block index. Counted before rendering:
+  // mutating a counter inside map() is a render side effect.
+  const { at: h2Ordinal } = blocks.reduce(
+    (acc, b) => {
+      const isH2 = b.type === 'heading' && b.level === 2;
+      if (isH2) acc.n += 1;
+      acc.at.push(isH2 ? acc.n : 0);
+      return acc;
+    },
+    { n: 0, at: [] as number[] },
+  );
   const lastH2 = blocks.reduce(
     (last, b, i) => (b.type === 'heading' && b.level === 2 ? i : last),
     -1,
@@ -97,7 +107,7 @@ function Prose({
                 </h3>
               );
             }
-            seen += 1;
+            const seen = h2Ordinal[i];
             const breakHere = seen > 2 && seen % 2 === 1 && i !== lastH2;
             return (
               <div key={i}>

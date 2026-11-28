@@ -4,6 +4,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
 import { GoogleTag } from '@/components/analytics/GoogleTag';
+import { GoogleTagManager, GoogleTagManagerNoScript } from '@/components/analytics/GoogleTagManager';
 import { JsonLd } from '@/components/JsonLd';
 import { UtilityBar } from '@/components/layout/UtilityBar';
 import { graph, organizationSchema, websiteSchema } from '@/lib/schema';
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" dir="ltr" className={`${sarabun.variable} ${robotoCondensed.variable}`}>
       <body>
+        <GoogleTagManagerNoScript />
         <JsonLd data={graph(organizationSchema(), websiteSchema())} />
         <UtilityBar locale="en" />
         <Header />
@@ -72,6 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             the main content and the footer for a screen-reader user. */}
         <WhatsAppButton />
         <GoogleTag />
+        <GoogleTagManager />
       </body>
     </html>
   );

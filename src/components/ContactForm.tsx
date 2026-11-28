@@ -85,6 +85,15 @@ export function ContactForm({
         service: String(payload.service ?? ''),
         language: locale,
       });
+      /*
+        The Google Ads enquiry conversion in Tag Manager (GTM-TM4BTKX6) fires
+        on a dataLayer event named exactly `contact` — the name the WordPress
+        Site Kit plugin sent. Pushed directly, not through gtag(), so it works
+        whether or not the Google tag loaded, and creating the array first is
+        harmless: GTM replays anything already queued when it starts.
+      */
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: 'contact', source_page: window.location.pathname, language: locale });
 
       setState('sent');
     } catch (err) {

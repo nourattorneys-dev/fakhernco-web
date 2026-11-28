@@ -15,8 +15,15 @@ export const PHONE = {
   COMPACT: '+971502057209',
 } as const;
 
+/**
+ * api.whatsapp.com/send, not wa.me — and that is load-bearing.
+ *
+ * The Google Ads WhatsApp conversion in Tag Manager (GTM-TM4BTKX6) fires on a
+ * click on a link whose URL contains "send". A wa.me link opens the same chat
+ * but never counts. See src/components/analytics/GoogleTagManager.tsx.
+ */
 export const WHATSAPP_URL = (prefill?: string) =>
-  `https://wa.me/${PHONE.E164}${prefill ? `?text=${encodeURIComponent(prefill)}` : ''}`;
+  `https://api.whatsapp.com/send?phone=${PHONE.E164}${prefill ? `&text=${encodeURIComponent(prefill)}` : ''}`;
 
 export const TEL_HREF = `tel:+${PHONE.E164}`;
 

@@ -1,3 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any --
+   Raw Strapi JSON is untyped at this boundary; this module is where it is
+   given a shape, so `any` is confined here on purpose. */
 /**
  * The only module that knows Strapi's shape.
  *

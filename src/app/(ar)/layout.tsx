@@ -4,6 +4,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
 import { GoogleTag } from '@/components/analytics/GoogleTag';
+import { GoogleTagManager, GoogleTagManagerNoScript } from '@/components/analytics/GoogleTagManager';
 import { JsonLd } from '@/components/JsonLd';
 import { UtilityBar } from '@/components/layout/UtilityBar';
 import { graph, organizationSchema, websiteSchema } from '@/lib/schema';
@@ -80,6 +81,7 @@ export default function ArabicRootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="ar" dir="rtl" className={`${sarabun.variable} ${robotoCondensed.variable} ${plexArabic.variable}`}>
       <body>
+        <GoogleTagManagerNoScript />
         <JsonLd data={graph(organizationSchema(), websiteSchema('ar'))} />
         <UtilityBar locale="ar" />
         <Header locale="ar" />
@@ -89,6 +91,7 @@ export default function ArabicRootLayout({ children }: { children: React.ReactNo
             the main content and the footer for a screen-reader user. */}
         <WhatsAppButton locale="ar" />
         <GoogleTag />
+        <GoogleTagManager />
       </body>
     </html>
   );
