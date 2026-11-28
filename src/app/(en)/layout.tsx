@@ -9,7 +9,7 @@ import { JsonLd } from '@/components/JsonLd';
 import { UtilityBar } from '@/components/layout/UtilityBar';
 import { graph, organizationSchema, websiteSchema } from '@/lib/schema';
 import '../globals.css';
-import { SITE } from '@/lib/site';
+import { DEFAULT_OG_IMAGE, SITE } from '@/lib/site';
 
 /**
  * The brand faces, self-hosted.
@@ -47,6 +47,7 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_US',
     siteName: 'Fakher & Co',
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 

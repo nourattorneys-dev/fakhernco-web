@@ -3,6 +3,7 @@ import { Homepage } from '@/components/home/Homepage';
 import { getPage } from '@/lib/content';
 import { alternatesFor } from '@/lib/locale';
 import { localesFor } from '@/lib/content';
+import { DEFAULT_OG_IMAGE } from '@/lib/site';
 
 export const revalidate = 300;
 
@@ -30,6 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: 'ar_AE',
       type: 'website',
       siteName: 'مكتب فاخر ومشاركوه',
+      images: [DEFAULT_OG_IMAGE],
     },
   };
 }

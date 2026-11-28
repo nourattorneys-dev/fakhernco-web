@@ -9,11 +9,12 @@ import {
   getPracticeAreas,
   type Doc,
 } from '@/lib/content';
-import { alternatesFor } from '@/lib/locale';
+import { alternatesFor, LOCALE_OG } from '@/lib/locale';
 import { BlockRenderer } from '@/components/blocks/BlockRenderer';
 import { JsonLd } from '@/components/JsonLd';
 import { articleSchema, breadcrumbSchema, faqSchema, graph, serviceSchema } from '@/lib/schema';
 import { TEL_HREF } from '@/lib/contact';
+import { DEFAULT_OG_IMAGE } from '@/lib/site';
 
 export const revalidate = 300;
 
@@ -62,6 +63,12 @@ export async function generateMetadata({
       description,
       type: doc.kind === 'post' ? 'article' : 'website',
       url: `/${doc.slug}`,
+      // Restated: a page-level openGraph replaces the layout's (CLAUDE.md).
+      siteName: 'Fakher & Co',
+      locale: LOCALE_OG.en,
+      // The article's title card, as on WordPress. Without it a shared
+      // article falls back to the layout's default image.
+      images: [doc.image ? { url: doc.image.src, width: doc.image.width, height: doc.image.height } : DEFAULT_OG_IMAGE],
     },
   };
 }

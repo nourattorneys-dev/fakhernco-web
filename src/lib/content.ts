@@ -61,7 +61,35 @@ export type Doc = {
   kind: 'page' | 'post' | 'case-study' | 'practice-area';
   categories?: { name: string; slug: string }[];
   practiceArea?: { title: string; slug: string } | null;
+  /** The article's title card (posts only), used for og:image and listings. */
+  image?: MediaImage | null;
 };
+
+export type MediaImage = { src: string; alt: string; width: number; height: number };
+
+/** A Strapi media object as a renderable image, or null. */
+function mediaImage(f: any, fallbackAlt = ''): MediaImage | null {
+  const src = mediaUrl(f?.url);
+  if (!src) return null;
+  return {
+    src,
+    alt: f?.alternativeText || fallbackAlt,
+    width: f?.width ?? 1200,
+    height: f?.height ?? 630,
+  };
+}
+
+/**
+ * Categories kept out of the Legal Insights index, its pagination, the
+ * category filter and the homepage teaser — but still with their own archive
+ * page, linked from the header.
+ *
+ * Achievements holds the firm's case wins (e.g. the supplier-impersonation
+ * bank-fraud judgment). On WordPress they were hidden from the article
+ * listings the same way (Code Snippets #28/#29), because a list of guides is
+ * the wrong place for an announcement.
+ */
+export const HIDDEN_FROM_INDEX = new Set(['achievements']);
 
 type StrapiComponent = Record<string, unknown> & { __component: string };
 
@@ -322,6 +350,7 @@ const mapDoc = (raw: Record<string, any>, kind: Doc['kind']): Doc => ({
   kind,
   categories: (raw.categories ?? []).map((c: any) => ({ name: c.name, slug: c.slug })),
   practiceArea: raw.practiceArea ? { title: raw.practiceArea.title, slug: raw.practiceArea.slug } : null,
+  image: mediaImage(raw.featuredImage, raw.title ?? ''),
   blocks: tidyBlocks(((raw.blocks ?? []) as StrapiComponent[]).map(toBlock).filter(Boolean) as Block[]),
 });
 
@@ -378,7 +407,12 @@ export async function getPage(slug: string, locale = 'en'): Promise<Doc | null> 
 }
 
 export async function getPost(slug: string, locale = 'en'): Promise<Doc | null> {
-  const raw = await findBySlug('posts', slug, { 'populate[categories]': 'true' }, locale);
+  const raw = await findBySlug(
+    'posts',
+    slug,
+    { 'populate[categories]': 'true', 'populate[featuredImage]': 'true' },
+    locale,
+  );
   return raw ? mapDoc(raw, 'post') : null;
 }
 
@@ -428,7 +462,11 @@ const PROBES: Record<Locale, ((slug: string, locale: string) => Promise<Doc | nu
     Frequency order gets the real win (a hit on the first probe for ~92% of
     Arabic pages) without wiring the scope decision into a second place.
   */
-  ar: [getPage, getPracticeArea, getPost, getCaseStudy],
+  /*
+    Arabic gained the articles in November 2026 (141 posts against ~50
+    pages), so it now probes like English. German still carries pages only.
+  */
+  ar: [getPost, getPage, getPracticeArea, getCaseStudy],
   de: [getPage, getPracticeArea, getPost, getCaseStudy],
 };
 
@@ -440,14 +478,25 @@ export async function getDocument(slug: string, locale: Locale = 'en'): Promise<
   return null;
 }
 
-export type Summary = { title: string; slug: string; excerpt?: string | null; date?: string | null };
+export type Summary = {
+  title: string;
+  slug: string;
+  excerpt?: string | null;
+  date?: string | null;
+  categories?: string[];
+  image?: MediaImage | null;
+};
 
 const summarise = (raw: Record<string, any>): Summary => ({
   title: raw.title,
   slug: raw.slug,
   excerpt: raw.excerpt ?? raw.summary ?? raw.seo?.metaDescription ?? null,
   date: raw.publishedDate ?? null,
+  categories: (raw.categories ?? []).map((c: any) => c.slug).filter(Boolean),
+  image: mediaImage(raw.featuredImage, raw.title ?? ''),
 });
+
+const isListed = (p: Summary) => !(p.categories ?? []).some((c) => HIDDEN_FROM_INDEX.has(c));
 
 /** Light query for listings — never pulls block payloads. */
 const LIGHT = {
@@ -456,15 +505,27 @@ const LIGHT = {
   'fields[2]': 'excerpt',
   'fields[3]': 'publishedDate',
   'populate[seo][fields][0]': 'metaDescription',
+  'populate[categories][fields][0]': 'slug',
+  'populate[featuredImage][fields][0]': 'url',
+  'populate[featuredImage][fields][1]': 'alternativeText',
+  'populate[featuredImage][fields][2]': 'width',
+  'populate[featuredImage][fields][3]': 'height',
 } as const;
 
-export async function getPosts(locale = 'en'): Promise<Summary[]> {
+/**
+ * Posts for listings, newest first.
+ *
+ * Leaves out HIDDEN_FROM_INDEX categories unless `all` is set — the sitemap,
+ * RSS and route generation need every post; the listings do not.
+ */
+export async function getPosts(locale = 'en', { all = false }: { all?: boolean } = {}): Promise<Summary[]> {
   const rows = await strapiFetchAll<Record<string, any>>('posts', {
     ...LIGHT,
     locale,
     'sort[0]': 'publishedDate:desc',
   });
-  return rows.map(summarise);
+  const posts = rows.map(summarise);
+  return all ? posts : posts.filter(isListed);
 }
 
 export async function getPracticeAreas(
@@ -583,8 +644,13 @@ export async function getCaseStudies(locale = 'en'): Promise<Summary[]> {
   return rows.map((r) => ({ title: r.title, slug: r.slug, excerpt: r.summary ?? null, date: null }));
 }
 
-export async function getCategories(): Promise<CategorySummary[]> {
+/**
+ * Categories with at least one post in `locale`. Includes the hidden ones —
+ * their archive pages must still build; the filter UI drops them itself.
+ */
+export async function getCategories(locale = 'en'): Promise<CategorySummary[]> {
   const rows = await strapiFetchAll<Record<string, any>>('categories', {
+    locale,
     'fields[0]': 'name',
     'fields[1]': 'slug',
     'populate[posts][fields][0]': 'slug',
@@ -595,9 +661,10 @@ export async function getCategories(): Promise<CategorySummary[]> {
     .filter((c) => c.count > 0);
 }
 
-export async function getPostsByCategory(slug: string): Promise<Summary[]> {
+export async function getPostsByCategory(slug: string, locale = 'en'): Promise<Summary[]> {
   const rows = await strapiFetchAll<Record<string, any>>('posts', {
     ...LIGHT,
+    locale,
     'filters[categories][slug][$eq]': slug,
     'sort[0]': 'publishedDate:desc',
   });
@@ -704,6 +771,28 @@ async function fetchTranslatedPaths(locale: Locale): Promise<string[]> {
     behind it, which keeps the same promise the rest of this function makes —
     never offer a switch into an empty page.
   */
+  /*
+    The Legal Insights hub and its category archives are literal routes, not
+    CMS entries, so they are added here — and only when the locale really
+    has articles, so the switcher never offers an empty hub. Arabic gained
+    its articles in November 2026; German has none (its /de/legal-insights is
+    a CMS page and arrives through `pages` above).
+  */
+  if (posts.length && !paths.includes(pathIn('/legal-insights', locale))) {
+    const categories = await strapiFetchAll<{ slug: string; posts?: unknown[] }>(
+      'categories',
+      { 'fields[0]': 'slug', 'populate[posts][fields][0]': 'slug', locale },
+      100,
+      opts,
+    );
+    paths.push(
+      pathIn('/legal-insights', locale),
+      ...categories
+        .filter((c) => c.slug && (c.posts ?? []).length > 0)
+        .map((c) => pathIn(`/legal-insights/${c.slug}`, locale)),
+    );
+  }
+
   const landingSlugs = [...new Set(landings.map((r) => r.slug).filter(Boolean))];
   if (landingSlugs.length) {
     paths.push(

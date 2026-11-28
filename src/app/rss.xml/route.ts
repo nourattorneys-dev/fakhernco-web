@@ -11,7 +11,9 @@ export const revalidate = 3600;
  * redirect at all.
  */
 export async function GET() {
-  const posts = await getPosts();
+  // Every post, Achievements included — the feed is a record of what was
+  // published, not the curated index.
+  const posts = await getPosts('en', { all: true });
   const escape = (s: string) =>
     s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 

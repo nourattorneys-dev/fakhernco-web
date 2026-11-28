@@ -30,7 +30,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     LOCALES.filter((locale) => locale !== DEFAULT_LOCALE).map(async (locale) => {
       const localePages = await getAllSlugs('pages', locale);
       const localeAreas = await getAllSlugs('practice-areas', locale);
-      return { locale, pages: localePages, areas: localeAreas };
+      // Articles, their hub and archives — Arabic since November 2026.
+      const localePosts = await getAllSlugs('posts', locale);
+      const localeCategories = localePosts.length ? await getCategories(locale) : [];
+      return { locale, pages: localePages, areas: localeAreas, posts: localePosts, categories: localeCategories };
     }),
   );
 
@@ -67,11 +70,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       pages for a while, and this is what keeps it out of the sitemap until it
       has something to list.
     */
-    ...translated.flatMap(({ locale, pages: localePages, areas: localeAreas }) => [
+    ...translated.flatMap(({ locale, pages: localePages, areas: localeAreas, posts: localePosts, categories: localeCategories }) => [
       ...(localePages.includes('home') ? [entry(pathIn('/', locale), 0.9)] : []),
       ...[...new Set([...localeAreas, ...localePages])]
-        .filter((slug) => slug !== 'home')
+        .filter((slug) => slug !== 'home' && !(localePosts.length && slug === 'legal-insights'))
         .map((slug) => entry(pathIn(`/${slug}`, locale), 0.7)),
+      ...(localePosts.length ? [entry(pathIn('/legal-insights', locale), 0.8)] : []),
+      ...localeCategories.map((c) => entry(pathIn(`/legal-insights/${c.slug}`, locale), 0.6)),
+      ...localePosts.map((slug) => entry(pathIn(`/${slug}`, locale), 0.5)),
     ]),
   ];
 }

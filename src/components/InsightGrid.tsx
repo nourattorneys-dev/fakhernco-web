@@ -1,31 +1,58 @@
 import Link from 'next/link';
-import type { Summary } from '@/lib/content';
+import Image from 'next/image';
+import { HIDDEN_FROM_INDEX, type CategorySummary, type Summary } from '@/lib/content';
+import { DEFAULT_LOCALE, LOCALE_DATE, pathIn, type Locale } from '@/lib/locale';
+import { t } from '@/lib/ui';
 
-export function InsightGrid({ posts }: { posts: Summary[] }) {
+/**
+ * Article cards, image above text — the layout the WordPress Legal Insights
+ * grid used. The image is the article's title card (featuredImage), so every
+ * post has one; a post without one simply renders text-only.
+ *
+ * Locale-aware throughout: links, dates and labels follow `locale`. The
+ * listings only ever pass posts that exist in that locale, so pathIn() never
+ * produces a link into a missing translation.
+ */
+export function InsightGrid({ posts, locale = DEFAULT_LOCALE }: { posts: Summary[]; locale?: Locale }) {
+  const s = t(locale);
   return (
     <ul className="grid gap-px border border-line bg-line md:grid-cols-2 lg:grid-cols-3">
-      {posts.map((post) => (
+      {posts.map((post, i) => (
         <li key={post.slug} className="bg-surface">
           <Link
-            href={`/${post.slug}`}
-            className="group flex h-full flex-col p-7 transition-colors hover:bg-surface-alt"
+            href={pathIn(`/${post.slug}`, locale)}
+            className="group flex h-full flex-col transition-colors hover:bg-surface-alt"
           >
-            {post.date && (
-              <time dateTime={post.date} className="text-xs uppercase tracking-[0.08em] text-muted">
-                {new Date(post.date).toLocaleDateString('en-GB', {
-                  day: 'numeric',
-                  month: 'short',
-                  year: 'numeric',
-                })}
-              </time>
+            {post.image && (
+              <Image
+                src={post.image.src}
+                alt=""
+                width={post.image.width}
+                height={post.image.height}
+                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 400px"
+                // The first row is above the fold on the index; the rest wait.
+                preload={i < 3}
+                className="aspect-[1200/630] h-auto w-full object-cover"
+              />
             )}
-            <h2 className="mt-3 text-lg leading-snug">{post.title}</h2>
-            {post.excerpt && (
-              <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-body">{post.excerpt}</p>
-            )}
-            <span className="mt-auto pt-5 font-display text-sm font-600 text-ink underline decoration-faint underline-offset-4 transition-colors group-hover:decoration-ink">
-              Read article
-            </span>
+            <div className="flex flex-1 flex-col p-7">
+              {post.date && (
+                <time dateTime={post.date} className="text-xs uppercase tracking-[0.08em] text-muted">
+                  {new Date(post.date).toLocaleDateString(LOCALE_DATE[locale], {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  })}
+                </time>
+              )}
+              <h2 className="mt-3 text-lg leading-snug">{post.title}</h2>
+              {post.excerpt && (
+                <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-body">{post.excerpt}</p>
+              )}
+              <span className="mt-auto pt-5 font-display text-sm font-600 text-ink underline decoration-faint underline-offset-4 transition-colors group-hover:decoration-ink">
+                {s.readArticle}
+              </span>
+            </div>
           </Link>
         </li>
       ))}
@@ -39,30 +66,35 @@ export function InsightGrid({ posts }: { posts: Summary[] }) {
  * Real links, not a "load more" button: every page of the archive has to be
  * crawlable, and 146 articles behind a JavaScript control would be invisible
  * to a crawler that does not execute it.
+ *
+ * `basePath` is already locale-prefixed by the caller.
  */
 export function Pagination({
   page,
   pageCount,
   basePath,
+  locale = DEFAULT_LOCALE,
 }: {
   page: number;
   pageCount: number;
   basePath: string;
+  locale?: Locale;
 }) {
   if (pageCount <= 1) return null;
+  const s = t(locale).insightsList;
 
   const href = (n: number) => (n === 1 ? basePath : `${basePath}/page/${n}`);
   const pages = Array.from({ length: pageCount }, (_, i) => i + 1);
 
   return (
-    <nav aria-label="Pagination" className="mt-12 flex flex-wrap items-center gap-2">
+    <nav aria-label={s.paginationAria} className="mt-12 flex flex-wrap items-center gap-2">
       {page > 1 && (
         <Link
           href={href(page - 1)}
           rel="prev"
           className="border border-line px-4 py-2 font-display text-sm font-600 transition-colors hover:border-ink"
         >
-          Previous
+          {s.previous}
         </Link>
       )}
 
@@ -87,44 +119,54 @@ export function Pagination({
           rel="next"
           className="border border-line px-4 py-2 font-display text-sm font-600 transition-colors hover:border-ink"
         >
-          Next
+          {s.next}
         </Link>
       )}
     </nav>
   );
 }
 
+/**
+ * Category chips. HIDDEN_FROM_INDEX categories (Achievements) get no chip:
+ * they are reached from the header instead, as on WordPress.
+ */
 export function CategoryFilter({
   categories,
   active,
+  locale = DEFAULT_LOCALE,
 }: {
-  categories: { name: string; slug: string; count: number }[];
+  categories: CategorySummary[];
   active?: string;
+  locale?: Locale;
 }) {
+  const s = t(locale).insightsList;
+  const base = pathIn('/legal-insights', locale);
   return (
-    <nav aria-label="Filter by category" className="mt-10 flex flex-wrap gap-2">
+    <nav aria-label={s.filterAria} className="mt-10 flex flex-wrap gap-2">
       <Link
-        href="/legal-insights"
+        href={base}
         aria-current={!active ? 'true' : undefined}
         className={`border px-4 py-2 text-sm transition-colors ${
           !active ? 'border-ink bg-ink text-white' : 'border-line hover:border-ink'
         }`}
       >
-        All
+        {s.all}
       </Link>
-      {categories.map((c) => (
-        <Link
-          key={c.slug}
-          href={`/legal-insights/${c.slug}`}
-          aria-current={active === c.slug ? 'true' : undefined}
-          className={`border px-4 py-2 text-sm transition-colors ${
-            active === c.slug ? 'border-ink bg-ink text-white' : 'border-line hover:border-ink'
-          }`}
-        >
-          {c.name}
-          <span className="ml-2 text-xs text-muted">{c.count}</span>
-        </Link>
-      ))}
+      {categories
+        .filter((c) => !HIDDEN_FROM_INDEX.has(c.slug))
+        .map((c) => (
+          <Link
+            key={c.slug}
+            href={`${base}/${c.slug}`}
+            aria-current={active === c.slug ? 'true' : undefined}
+            className={`border px-4 py-2 text-sm transition-colors ${
+              active === c.slug ? 'border-ink bg-ink text-white' : 'border-line hover:border-ink'
+            }`}
+          >
+            {c.name}
+            <span className="ms-2 text-xs text-muted">{c.count}</span>
+          </Link>
+        ))}
     </nav>
   );
 }

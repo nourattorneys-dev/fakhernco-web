@@ -3,15 +3,16 @@ import { notFound } from 'next/navigation';
 import { describe, getAllSlugs, getDocument, localesFor } from '@/lib/content';
 import { DocumentArticle } from '@/components/DocumentArticle';
 import { alternatesFor } from '@/lib/locale';
+import { DEFAULT_OG_IMAGE } from '@/lib/site';
 
 export const revalidate = 300;
 
 /**
- * Arabic pages.
+ * Arabic pages and articles.
  *
- * Only 52 of the 220 URLs are genuinely translated — the service pages. The
- * rest serve English under an /ar/ path on the live site and are deliberately
- * not reproduced here, so the language switcher offers Arabic exactly where
+ * The service pages were translated first; the 141 Legal Insights articles
+ * followed in November 2026. Anything without an Arabic version is not
+ * reproduced under /ar/, so the language switcher offers Arabic exactly where
  * Arabic exists.
  *
  * Slugs are identical either side: TranslatePress never had slug translation
@@ -25,7 +26,11 @@ export async function generateStaticParams() {
     getAllSlugs('case-studies', 'ar'),
     getAllSlugs('posts', 'ar'),
   ]);
-  const all = [...areas, ...pages, ...posts, ...caseStudies].filter((s) => s !== 'home');
+  // 'legal-insights' is a literal route under /ar/ now; a CMS page of that
+  // slug could never be served here.
+  const all = [...areas, ...pages, ...posts, ...caseStudies].filter(
+    (s) => s !== 'home' && s !== 'legal-insights',
+  );
   return [...new Set(all)].map((slug) => ({ slug }));
 }
 
@@ -57,8 +62,10 @@ export async function generateMetadata({
       // merging into it, so anything the layout supplied has to be restated
       // here. Without these two, 51 of the 53 Arabic URLs emitted no og:type
       // and 52 emitted no og:site_name.
-      type: 'website',
+      type: doc.kind === 'post' ? 'article' : 'website',
       siteName: 'مكتب فاخر ومشاركوه',
+      // The article's title card, as on WordPress.
+      images: [doc.image ? { url: doc.image.src, width: doc.image.width, height: doc.image.height } : DEFAULT_OG_IMAGE],
     },
   };
 }

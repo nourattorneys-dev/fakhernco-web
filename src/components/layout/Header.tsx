@@ -105,7 +105,28 @@ export async function Header({ locale = 'en' }: { locale?: Locale } = {}) {
               </div>
           </NavGroup>
 
-          <TopLink href={L("/legal-insights")}>{s.insights}</TopLink>
+          {/*
+            Legal Articles and Achievements, the two entries WordPress had
+            under Legal Insights. Achievements is kept out of the article
+            index (HIDDEN_FROM_INDEX), so this is the way in.
+          */}
+          <NavGroup href={L("/legal-insights")} label={s.insights}>
+            <ul className="flex w-64 flex-col border border-line bg-surface p-2 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.35)]">
+              {[
+                { path: "/legal-insights", label: s.insightsList.articles },
+                { path: "/legal-insights/achievements", label: s.insightsList.achievements },
+              ].map((item) => (
+                <li key={item.path}>
+                  <Link
+                    href={L(item.path)}
+                    className="block px-4 py-2.5 text-[0.9063rem] leading-snug text-body transition-colors hover:bg-surface-alt hover:text-ink"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </NavGroup>
           <TopLink href={L("/contact-us")}>{s.contact}</TopLink>
         </nav>
 
@@ -130,7 +151,7 @@ export async function Header({ locale = 'en' }: { locale?: Locale } = {}) {
             3:1 WCAG asks of a graphical object — better than the floating
             button's white-on-green lockup manages.
 
-            target="_blank" because this leaves for wa.me: without it, tapping
+            target="_blank" because this leaves for WhatsApp: without it, tapping
             the number navigated the site away and the visitor lost their
             place. rel="noopener" is required alongside it — a _blank link
             otherwise hands the opened page a reference to this window.

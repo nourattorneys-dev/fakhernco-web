@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { describe, getAllSlugs, getDocument, localesFor } from '@/lib/content';
 import { DocumentArticle } from '@/components/DocumentArticle';
 import { alternatesFor, LOCALE_OG } from '@/lib/locale';
+import { DEFAULT_OG_IMAGE } from '@/lib/site';
 
 export const revalidate = 300;
 
@@ -119,6 +120,7 @@ export async function generateMetadata({
       url: `/de/${doc.slug}`,
       type: 'website',
       siteName: 'Fakher & Co',
+      images: [DEFAULT_OG_IMAGE],
     },
   };
 }

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Homepage } from '@/components/home/Homepage';
 import { describe, getPage, localesFor } from '@/lib/content';
 import { alternatesFor, LOCALE_OG } from '@/lib/locale';
+import { DEFAULT_OG_IMAGE } from '@/lib/site';
 
 export const revalidate = 300;
 
@@ -55,6 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: LOCALE_OG.de,
       type: 'website',
       siteName: 'Fakher & Co',
+      images: [DEFAULT_OG_IMAGE],
     },
   };
 }

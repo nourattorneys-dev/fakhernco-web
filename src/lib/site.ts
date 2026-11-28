@@ -44,3 +44,18 @@ const HOST =
         : 'http://localhost:3000');
 
 export const SITE = HOST.trim().replace(/\/$/, '');
+
+/**
+ * The default link-preview image (WhatsApp, LinkedIn, X…): the firm's branded
+ * share card, the same one the WordPress site used from November 2026.
+ * Articles use their own title card instead.
+ *
+ * It must be restated in every page-level `openGraph`, because a page-level
+ * openGraph REPLACES the layout's rather than merging with it.
+ */
+export const DEFAULT_OG_IMAGE = {
+  url: '/fakhernco-share.jpg',
+  width: 1200,
+  height: 630,
+  alt: 'Fakher & Co',
+} as const;

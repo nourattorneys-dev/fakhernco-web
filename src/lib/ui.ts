@@ -109,6 +109,40 @@ export const UI = {
     // Homepage
     insightsHeading: 'Guidance on UAE law',
     allArticles: (n: number) => `All ${n} articles`,
+
+    /** The Legal Insights hub, its pages and category archives. */
+    insightsList: {
+      lead: (posts: number, areas: number) =>
+        `${posts} guides and commentary pieces across ${areas} areas of UAE law.`,
+      pageOf: (page: number, of: number) => `Page ${page} of ${of}`,
+      inArea: (n: number) => `${n} article${n === 1 ? '' : 's'} in this area.`,
+      all: 'All',
+      filterAria: 'Filter by category',
+      paginationAria: 'Pagination',
+      previous: 'Previous',
+      next: 'Next',
+      articles: 'Legal Articles',
+      achievements: 'Achievements',
+      achievementsLead: 'Judgments and outcomes our team has secured for clients.',
+      published: 'Published',
+      description:
+        'Guides and commentary on UAE law from Fakher & Co — litigation, contracts, company formation, employment, real estate and private notary services.',
+      pagedTitle: (page: number) => `Legal Insights — page ${page}`,
+      pagedDescription: (page: number) => `Guides and commentary on UAE law from Fakher & Co. Page ${page}.`,
+      /*
+        "Articles" is NOT decoration — it keeps the title unique. Two category
+        slugs match practice-area slugs of the same name, so the bare name
+        would give the archive and the service page identical titles.
+      */
+      categoryTitle: (name: string) => `${name} Articles`,
+      categoryDescription: (name: string, n: number) =>
+        `${n} articles on ${name.toLowerCase()} from Fakher & Co, UAE.`,
+      caseStudiesEyebrow: 'Case studies',
+      caseStudiesTitle: 'How we have helped',
+      caseStudiesLead:
+        'Anonymised examples of matters we have handled. All names and identifying details have been changed.',
+      readCaseStudy: 'Read the case study',
+    },
     /** The hero H1 is split here and the tail set in a lighter weight. */
     heroSplit: ' in ',
 
@@ -265,6 +299,39 @@ export const UI = {
     // Homepage
     insightsHeading: 'إرشادات في القانون الإماراتي',
     allArticles: (n: number) => `جميع المقالات (${n})`,
+
+    /*
+      Counts are written as "label: n" rather than "n articles": Arabic
+      number–noun agreement changes the noun's form with the number (3–10,
+      11–99, 100+), and a template cannot get that right for every count.
+      إنجازاتنا is the firm's own label from the WordPress menu.
+    */
+    insightsList: {
+      lead: (posts: number, areas: number) =>
+        `عدد المقالات: ${posts} · عدد المجالات: ${areas}`,
+      pageOf: (page: number, of: number) => `الصفحة ${page} من ${of}`,
+      inArea: (n: number) => `عدد المقالات في هذا المجال: ${n}`,
+      all: 'الكل',
+      filterAria: 'تصفية حسب المجال',
+      paginationAria: 'التنقل بين الصفحات',
+      previous: 'السابق',
+      next: 'التالي',
+      articles: 'المقالات القانونية',
+      achievements: 'إنجازاتنا',
+      achievementsLead: 'أحكام ونتائج حققها فريقنا لموكلينا.',
+      published: 'تاريخ النشر',
+      description:
+        'أدلة وتحليلات في القانون الإماراتي من فاخر ومشاركوه — التقاضي والعقود وتأسيس الشركات والعمل والعقارات وخدمات الكاتب العدل الخاص.',
+      pagedTitle: (page: number) => `رؤى قانونية — الصفحة ${page}`,
+      pagedDescription: (page: number) => `أدلة وتحليلات في القانون الإماراتي من فاخر ومشاركوه. الصفحة ${page}.`,
+      categoryTitle: (name: string) => `مقالات ${name}`,
+      categoryDescription: (name: string, n: number) =>
+        `مقالات في ${name} من فاخر ومشاركوه، الإمارات. عدد المقالات: ${n}.`,
+      caseStudiesEyebrow: 'دراسات حالة',
+      caseStudiesTitle: 'كيف ساعدنا موكلينا',
+      caseStudiesLead: 'أمثلة من قضايا تولّيناها، بعد إخفاء الأسماء وكل ما يدل على أصحابها.',
+      readCaseStudy: 'اقرأ دراسة الحالة',
+    },
     heroSplit: ' في ',
 
     landing: {
@@ -420,6 +487,38 @@ export const UI = {
     // Homepage
     insightsHeading: 'Orientierung im Recht der VAE',
     allArticles: (n: number) => `Alle ${n} Beiträge`,
+
+    /*
+      German has no articles of its own; these label the header links, which
+      fall back to the English pages, and keep the table complete.
+    */
+    insightsList: {
+      lead: (posts: number, areas: number) =>
+        `${posts} Leitfäden und Kommentare zu ${areas} Bereichen des Rechts der VAE.`,
+      pageOf: (page: number, of: number) => `Seite ${page} von ${of}`,
+      inArea: (n: number) => `${n} ${n === 1 ? 'Beitrag' : 'Beiträge'} in diesem Bereich.`,
+      all: 'Alle',
+      filterAria: 'Nach Kategorie filtern',
+      paginationAria: 'Seitennavigation',
+      previous: 'Zurück',
+      next: 'Weiter',
+      articles: 'Fachbeiträge',
+      achievements: 'Unsere Erfolge',
+      achievementsLead: 'Urteile und Ergebnisse, die unser Team für Mandanten erzielt hat.',
+      published: 'Veröffentlicht',
+      description:
+        'Leitfäden und Kommentare zum Recht der VAE von Fakher & Co — Prozessführung, Verträge, Unternehmensgründung, Arbeitsrecht, Immobilien und Notarleistungen.',
+      pagedTitle: (page: number) => `Rechtliche Einblicke — Seite ${page}`,
+      pagedDescription: (page: number) => `Leitfäden und Kommentare zum Recht der VAE von Fakher & Co. Seite ${page}.`,
+      categoryTitle: (name: string) => `Beiträge: ${name}`,
+      categoryDescription: (name: string, n: number) =>
+        `${n} Beiträge zu ${name} von Fakher & Co, VAE.`,
+      caseStudiesEyebrow: 'Fallstudien',
+      caseStudiesTitle: 'Wie wir geholfen haben',
+      caseStudiesLead:
+        'Anonymisierte Beispiele aus unserer Praxis. Alle Namen und identifizierenden Angaben wurden geändert.',
+      readCaseStudy: 'Fallstudie lesen',
+    },
     /** German puts the place after the same preposition as English here. */
     heroSplit: ' in ',
 

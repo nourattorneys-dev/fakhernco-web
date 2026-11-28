@@ -3,7 +3,7 @@ import { BlockRenderer } from '@/components/blocks/BlockRenderer';
 import { JsonLd } from '@/components/JsonLd';
 import { articleSchema, faqSchema, graph, serviceSchema } from '@/lib/schema';
 import { breadcrumbSchema } from '@/lib/schema';
-import { pathIn, type Locale } from '@/lib/locale';
+import { LOCALE_DATE, pathIn, type Locale } from '@/lib/locale';
 import { t } from '@/lib/ui';
 import type { Doc } from '@/lib/content';
 
@@ -79,6 +79,34 @@ export function DocumentArticle({
           <h1 className="mt-4 max-w-[24ch] text-display">{doc.title}</h1>
 
           {description && <p className="mt-5 max-w-[62ch] text-lead text-body">{description}</p>}
+
+          {/*
+            Articles show when they were published and where they file, as the
+            English template does — an Arabic legal guide with no date gives
+            the reader no way to judge whether it is current.
+          */}
+          {doc.kind === 'post' && (doc.publishedDate || (doc.categories ?? []).length > 0) && (
+            <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+              {doc.publishedDate && (
+                <time dateTime={doc.publishedDate}>
+                  {new Date(doc.publishedDate).toLocaleDateString(LOCALE_DATE[locale], {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })}
+                </time>
+              )}
+              {(doc.categories ?? []).map((c) => (
+                <Link
+                  key={c.slug}
+                  href={pathIn(`/legal-insights/${c.slug}`, locale)}
+                  className="underline decoration-faint underline-offset-4 hover:text-ink"
+                >
+                  {c.name}
+                </Link>
+              ))}
+            </p>
+          )}
         </div>
       </header>
 
