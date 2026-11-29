@@ -72,7 +72,7 @@ export async function Homepage({ locale = 'en' }: { locale?: Locale }) {
         It is a logical-direction gradient, so it flips with the text in RTL
         and the darkened side stays under the words.
       */}
-      <section className="relative flex min-h-[min(40rem,calc(100svh_-_7rem))] items-start overflow-hidden bg-ink lg:min-h-[clamp(30rem,78vh,46rem)] lg:items-center">
+      <section className="relative flex min-h-[min(40rem,calc(100svh_-_7rem))] items-stretch overflow-hidden bg-ink lg:min-h-[clamp(30rem,78vh,46rem)] lg:items-center">
         {/*
           Positive z-indices, layered explicitly.
 
@@ -97,7 +97,7 @@ export async function Homepage({ locale = 'en' }: { locale?: Locale }) {
           className="absolute inset-0 z-10 bg-gradient-to-r from-black/92 via-black/70 to-black/30 rtl:bg-gradient-to-l lg:via-black/55 lg:to-black/10"
         />
 
-        <div className="site-container relative z-20 pb-14 pt-10 sm:py-16 lg:py-20">
+        <div className="site-container relative z-20 flex flex-col pb-10 pt-10 sm:py-16 lg:block lg:py-20">
           {hero?.heroEyebrow && (
             <p className="eyebrow max-w-[46ch] text-white/75">{hero.heroEyebrow}</p>
           )}
@@ -116,16 +116,21 @@ export async function Homepage({ locale = 'en' }: { locale?: Locale }) {
             {hero?.heroText}
           </p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-3">
+          {/*
+            Phones: stacked, full width so the two match, and pushed to the
+            bottom of the photo (mt-auto) with the text left at the top.
+            Larger screens: a row under the text.
+          */}
+          <div className="mt-auto flex flex-col gap-3 pt-10 sm:flex-row sm:flex-wrap sm:items-center lg:mt-10 lg:pt-0">
             <Link
               href={href(locale, '/contact-us', localePaths)}
-              className="bg-white px-7 py-3.5 font-display text-sm font-700 text-ink transition-colors hover:bg-white/85"
+              className="bg-white px-7 py-3.5 text-center font-display text-sm font-700 text-ink transition-colors hover:bg-white/85"
             >
               {s.requestConsultation}
             </Link>
             <Link
               href={href(locale, '/services', localePaths)}
-              className="border border-white/70 px-7 py-3.5 font-display text-sm font-700 text-white transition-colors hover:bg-white hover:text-ink"
+              className="border border-white/70 px-7 py-3.5 text-center font-display text-sm font-700 text-white transition-colors hover:bg-white hover:text-ink"
             >
               {s.exploreServices(serviceCount)}
             </Link>
