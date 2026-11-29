@@ -94,3 +94,9 @@ uneconomic than run it for you.
 **I want to sell but the co-owner refuses. What are my options?**
 There are routes available, and which one applies depends on how the property is
 held. Bring the title deed.
+
+## Received a notice? Check the deadline now
+
+Landlord, tenant or off-plan buyer — bring the notice, the contract and the title
+deed. We will tell you what window you are in, whether the notice is valid, and
+what your claim is realistically worth.

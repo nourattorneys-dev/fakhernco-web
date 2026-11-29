@@ -67,7 +67,7 @@ export function organizationSchema() {
     '@type': 'LegalService',
     '@id': ORG_ID,
     name: 'Fakher & Co',
-    alternateName: 'مكتب فاخر ومشاركوه',
+    alternateName: 'فاخر ومشاركوه',
     url: SITE,
     /*
       `logo` is the property Google reads for the organisation logo; `image` is
@@ -171,7 +171,7 @@ const langTag = (locale: Locale) => LOCALE_LANG_TAG[locale];
 
 const SITE_NAME: Record<Locale, string> = {
   en: 'Fakher & Co',
-  ar: 'مكتب فاخر ومشاركوه',
+  ar: 'فاخر ومشاركوه',
   /*
     The same as English, deliberately — the firm has no German trading name.
     Spelled out rather than defaulted so the next reader does not mistake it for

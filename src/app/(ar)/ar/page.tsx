@@ -30,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: page?.seo?.metaDescription ?? undefined,
       locale: 'ar_AE',
       type: 'website',
-      siteName: 'مكتب فاخر ومشاركوه',
+      siteName: 'فاخر ومشاركوه',
       images: [DEFAULT_OG_IMAGE],
     },
   };

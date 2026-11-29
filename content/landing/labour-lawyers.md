@@ -66,7 +66,7 @@ avoidable employer liability we see.
 
 ## How it works
 
-1. **A confidential consultation** with the documents above.
+1. **A confidential consultation** with the documents listed above.
 2. **A clear assessment** of the merits, the likely outcome and the cost.
 3. **We act** at MOHRE and, if necessary, before the labour courts.
 
@@ -91,3 +91,9 @@ ended. Bring the contract and we will calculate it with you rather than guess.
 **My employer has not paid me for months. Should I resign first?**
 Speak to us before you do. How and why an employment ends affects what you can
 claim, and resigning at the wrong moment can weaken an otherwise strong position.
+
+## Get advice before you file, resign or terminate
+
+Whether you are an employee with an unpaid claim or an employer facing one, a
+confidential consultation gives you an honest view of the merits, the likely
+outcome and the cost — before positions are taken at MOHRE.

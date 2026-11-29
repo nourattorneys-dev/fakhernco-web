@@ -93,3 +93,9 @@ prioritised.
 Yes, but be aware that our duty of confidentiality is to our client. If two of
 you may end up on opposite sides of the same matter, say so at the start and we
 will tell you what that means.
+
+## Know where you stand before you act
+
+Book a confidential consultation. Send us your documents, and a lawyer will read
+them before you meet and give you a clear view of your options under UAE law, in
+Arabic or English.

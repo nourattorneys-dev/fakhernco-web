@@ -88,3 +88,9 @@ your risk.
 **Can you also act if it does become a dispute?**
 Yes — the same team handles real estate and rental disputes, which means whoever
 advised on the contract is the person who knows why the clause is there.
+
+## Have it reviewed before you sign
+
+Buying, selling, leasing or going off-plan? Send us the agreement and we will
+tell you what it commits you to, what is worth negotiating, and how to structure
+ownership — before the transaction becomes the dispute.

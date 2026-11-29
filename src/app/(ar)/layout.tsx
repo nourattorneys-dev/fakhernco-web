@@ -55,8 +55,8 @@ const plexArabic = IBM_Plex_Sans_Arabic({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: 'مكتب فاخر ومشاركوه — خدمات قانونية في الإمارات',
-    template: '%s — مكتب فاخر ومشاركوه',
+    default: 'فاخر ومشاركوه — خدمات قانونية في الإمارات',
+    template: '%s — فاخر ومشاركوه',
   },
   description:
     'متخصصون في التقاضي في دولة الإمارات منذ 2011. تسوية النزاعات، صياغة العقود، تأسيس الشركات وخدمات كاتب العدل الخاص.',

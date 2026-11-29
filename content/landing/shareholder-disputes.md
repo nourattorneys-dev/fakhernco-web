@@ -102,3 +102,9 @@ and let you decide how hard to press it.
 Sometimes, but not always — the company and an individual shareholder can have
 different interests, and we will be explicit at the outset about who our client
 is.
+
+## Protect your position before the business loses value
+
+Locked out, deadlocked or planning an exit? A confidential consultation
+establishes what your documents actually entitle you to, and gives you a written
+strategy with the realistic outcomes and what each one costs.

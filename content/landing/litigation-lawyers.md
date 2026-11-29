@@ -18,8 +18,8 @@ You may be facing:
 - A debt that is owed and will not be paid
 - A claim that has already been filed against you and is running to a deadline
 - A judgment you need enforced, or one you need to appeal
-- A dispute in a specialist forum — the DIFC courts, the Insurance Authority, the
-  Central Bank
+- A dispute in a specialist forum — the DIFC courts, or the Central Bank,
+  including insurance matters
 
 ## The three tiers, and why the first one matters most
 
@@ -111,3 +111,9 @@ envelope or notification, as soon as you can.
 Sometimes, depending on the country it came from and the treaties in place. It is
 a specific question with a specific answer — bring the judgment and we will tell
 you.
+
+## Get a written strategy before you go to court
+
+Whether you are bringing a claim or have already been served, a confidential
+consultation gives you an honest view of the merits, a realistic timeline and a
+written fee estimate — before court deadlines run out.

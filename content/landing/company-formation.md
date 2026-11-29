@@ -75,7 +75,8 @@ outcome when they do. It should answer, before there is any disagreement:
    it.
 2. **Receive a written recommendation** on jurisdiction and structure, with the
    costs and the trade-offs set out.
-3. **We form the company** and hand you a business that is properly documented.
+3. **We form the company** and hand you a business that is properly documented
+   from day one.
 
 ## Common questions
 
@@ -99,3 +100,9 @@ timeline with the recommendation rather than a best case.
 **Can you handle contracts and employment documents once we are set up?**
 Yes — contracts, employment agreements and ongoing corporate matters are handled
 by the same team, which means the documents are consistent with the structure.
+
+## Structure your company right the first time
+
+Tell us what your business will do and who owns it. We will send you a written
+recommendation on jurisdiction and structure, with the costs and trade-offs set
+out, before you commit to a licence.

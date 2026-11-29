@@ -45,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const page = await getPage('contact-us', 'ar');
   return {
     title: page?.seo?.metaTitle || page?.title || 'تواصل معنا',
-    description: page ? describe(page) : 'تواصل مع مكتب فاخر ومشاركوه بشأن قضيتك القانونية.',
+    description: page ? describe(page) : 'تواصل مع فاخر ومشاركوه بشأن قضيتك القانونية.',
     alternates: alternatesFor('/ar/contact-us', await localesFor('/contact-us')),
   };
 }

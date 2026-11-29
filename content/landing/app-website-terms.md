@@ -3,7 +3,7 @@ slug: app-website-terms
 title: App & Website Terms and Conditions
 h1: Terms & Conditions for Apps and Websites
 subhead: The only contract you have with your users — drafted for UAE law, in Arabic and English, with a privacy policy that matches what your app actually does.
-description: Terms and conditions, privacy policies and user agreements for UAE apps and websites. Drafted bilingually under the PDPL, the Consumer Protection Law and the 2023 e-commerce law.
+description: Terms and conditions and privacy policies for UAE apps and websites. Drafted bilingually under the PDPL, the Consumer Protection Law and the 2023 e-commerce law.
 image: 2
 order: 99
 ---
@@ -149,3 +149,9 @@ period leaves behind, which is worth knowing even where it cannot be undone.
 **Can you review terms a developer wrote for us?**
 Yes, and it is one of the most common reasons clients come to us. It costs a
 fraction of the complaint or claim the clause would otherwise have caused.
+
+## Get terms and a privacy policy built for UAE law
+
+Send us your app or URL. We draft or review your terms of use and privacy policy
+in Arabic and English, against what your product actually does — a standard set
+is usually delivered in three to five working days.

@@ -63,7 +63,7 @@ export async function generateMetadata({
       // here. Without these two, 51 of the 53 Arabic URLs emitted no og:type
       // and 52 emitted no og:site_name.
       type: doc.kind === 'post' ? 'article' : 'website',
-      siteName: 'مكتب فاخر ومشاركوه',
+      siteName: 'فاخر ومشاركوه',
       // The article's title card, as on WordPress.
       // Not the article's title card: its text is the English title.
       images: [DEFAULT_OG_IMAGE],

@@ -1,6 +1,6 @@
 ---
 slug: contract-drafting
-title: Contracts Drafting and Review
+title: Contract Drafting and Review
 h1: Contract Drafting & Review Under UAE Law
 subhead: Agreements that hold up in an Arabic-language court — drafted bilingually, from the start. Most in two to five working days.
 description: Contract drafting and review under UAE law. Bilingual Arabic-English agreements, NDAs, shareholder and employment contracts. Two to five working days.
@@ -118,3 +118,9 @@ If there is any prospect of enforcing the contract in a UAE court, yes.
 Not necessarily. There may be scope to vary the agreement, and knowing where you
 are exposed is worth having even if the terms cannot be changed — it tells you
 what to avoid doing.
+
+## Get a contract that holds up in a UAE court
+
+Send us the agreement, or tell us what the deal needs to achieve. We draft or
+review it in Arabic and English, flag the clauses that carry real risk, and most
+standard agreements are delivered in two to five working days.
