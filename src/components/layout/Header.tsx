@@ -51,6 +51,7 @@ export async function Header({ locale = 'en' }: { locale?: Locale } = {}) {
         </div>
 
         <nav aria-label={s.mainNav} className="hidden items-center justify-self-center gap-8 lg:flex">
+          <TopLink href={L("/")}>{s.home}</TopLink>
           {site.aboutLinks.length > 0 ? (
             <NavGroup href={L("/about-us")} label={s.about}>
               <ul className="flex w-64 flex-col border border-line bg-surface p-2 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.35)]">
@@ -201,7 +202,7 @@ export async function Header({ locale = 'en' }: { locale?: Locale } = {}) {
       </div>
 
       {/*
-        Mobile navigation: the same four sections the desktop nav has.
+        Mobile navigation: the same five entries the desktop nav has.
 
         It used to also list the five practice areas, with their titles cut at
         the ampersand — which turned "Personal & Criminal Legal Services" into
@@ -215,6 +216,7 @@ export async function Header({ locale = 'en' }: { locale?: Locale } = {}) {
         aria-label={s.sections}
         className="flex gap-6 overflow-x-auto border-t border-line-soft px-5 py-3 text-[0.875rem] whitespace-nowrap lg:hidden"
       >
+        <Link href={L('/')}>{s.home}</Link>
         <Link href={L('/about-us')}>{s.about}</Link>
         <Link href={L('/services')} className="font-600">{s.services}</Link>
         <Link href={L('/legal-insights')}>{s.insights}</Link>
