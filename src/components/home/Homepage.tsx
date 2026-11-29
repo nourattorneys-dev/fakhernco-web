@@ -56,6 +56,11 @@ export async function Homepage({ locale = 'en' }: { locale?: Locale }) {
     <>
       {/*
         Hero: full-bleed photograph with the copy set over it.
+
+        On phones and tablets the copy starts at the top and the section is as
+        tall as the copy. A forced 78vh with the copy centred put about 90px of
+        empty photo above the eyebrow on a phone and pushed the buttons below
+        the fold. Desktop keeps the tall, vertically centred hero.
         The photograph is the only colour on the page — everything around it
         is black, white and grey, which is what lets it carry the composition.
 
@@ -65,7 +70,7 @@ export async function Homepage({ locale = 'en' }: { locale?: Locale }) {
         It is a logical-direction gradient, so it flips with the text in RTL
         and the darkened side stays under the words.
       */}
-      <section className="relative flex min-h-[clamp(30rem,78vh,46rem)] items-center overflow-hidden bg-ink">
+      <section className="relative flex items-start overflow-hidden bg-ink lg:min-h-[clamp(30rem,78vh,46rem)] lg:items-center">
         {/*
           Positive z-indices, layered explicitly.
 
@@ -90,7 +95,7 @@ export async function Homepage({ locale = 'en' }: { locale?: Locale }) {
           className="absolute inset-0 z-10 bg-gradient-to-r from-black/92 via-black/70 to-black/30 rtl:bg-gradient-to-l lg:via-black/55 lg:to-black/10"
         />
 
-        <div className="site-container relative z-20 py-20">
+        <div className="site-container relative z-20 pb-14 pt-10 sm:py-16 lg:py-20">
           {hero?.heroEyebrow && (
             <p className="eyebrow max-w-[46ch] text-white/75">{hero.heroEyebrow}</p>
           )}
