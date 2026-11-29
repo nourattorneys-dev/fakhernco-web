@@ -154,10 +154,15 @@ export function LanguageSwitcher({
         </svg>
       </button>
 
+      {/*
+        From sm up the button shows the language name, and the list is exactly
+        the button's width (start-0 + end-0) with the same side padding.
+        Below sm the button is just the flag, so the list keeps a min width.
+      */}
       {open && (
         <div
           role="menu"
-          className="absolute end-0 top-full z-50 mt-1 min-w-[10rem] border border-line bg-surface py-1 shadow-lg"
+          className="absolute end-0 top-full z-50 mt-1 min-w-[10rem] border border-line bg-surface py-1 shadow-lg sm:start-0 sm:min-w-0"
         >
           {others.map(({ locale, target }) => (
             <Link
@@ -168,7 +173,7 @@ export function LanguageSwitcher({
               lang={locale}
               dir="ltr"
               aria-label={LOCALE_SWITCH_ARIA[current][locale]}
-              className="flex items-center justify-between gap-2.5 px-3.5 py-2 font-display text-sm font-600 text-ink transition-colors hover:bg-surface-alt"
+              className="flex items-center justify-between gap-2 whitespace-nowrap px-3.5 py-2 font-display text-sm font-600 text-ink transition-colors hover:bg-surface-alt sm:px-3 sm:text-xs lg:px-3.5 lg:text-sm"
             >
               <span lang={locale} dir={LOCALE_DIR[locale]}>
                 {LOCALE_LABEL[locale]}

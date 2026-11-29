@@ -31,7 +31,6 @@ export function AskQuestionPanel({
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const tabRef = useRef<HTMLButtonElement>(null);
-  const pillRef = useRef<HTMLButtonElement>(null);
   /** Whichever button opened the panel, to give focus back to on close. */
   const lastTrigger = useRef<HTMLButtonElement | null>(null);
 
@@ -64,7 +63,7 @@ export function AskQuestionPanel({
 
   return (
     <div data-ask-question>
-      {/* Desktop: a vertical tab on the page edge. */}
+      {/* A vertical tab on the page edge, at every width. */}
       <button
         ref={tabRef}
         type="button"
@@ -74,7 +73,7 @@ export function AskQuestionPanel({
           lastTrigger.current = tabRef.current;
           setOpen(true);
         }}
-        className="fixed end-0 top-1/2 z-40 hidden -translate-y-1/2 rounded-s-lg bg-ink px-2.5 py-4 font-display text-[0.8125rem] font-700 tracking-wide text-white ring-1 ring-white/70 shadow-[0_0_10px_1px_rgba(255,255,255,0.28),0_6px_16px_rgba(0,0,0,0.3)] transition-colors hover:bg-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:block"
+        className="fixed end-0 top-1/2 z-40 -translate-y-1/2 rounded-s-lg bg-ink px-2.5 py-4 font-display text-[0.8125rem] font-700 tracking-wide text-white ring-1 ring-white/70 shadow-[0_0_10px_1px_rgba(255,255,255,0.28),0_6px_16px_rgba(0,0,0,0.3)] transition-colors hover:bg-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
         {/*
           Vertical text on the span, not the button: writing-mode on the fixed
@@ -84,26 +83,6 @@ export function AskQuestionPanel({
         <span className="block [writing-mode:vertical-rl] ltr:rotate-180">{labels.tab}</span>
       </button>
 
-      {/*
-        Phones and tablets: a horizontal button at the top of the floating
-        stack, above Call and WhatsApp. On a phone, a tab mid-way down the edge
-        sat over the hero text; here it lines up with the other two.
-        7.75rem = the two round buttons (3.5rem each) plus the gap between them;
-        0.75rem more is the same gap again.
-      */}
-      <button
-        ref={pillRef}
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        onClick={() => {
-          lastTrigger.current = pillRef.current;
-          setOpen(true);
-        }}
-        className="fixed end-5 bottom-[calc(max(1.25rem,env(safe-area-inset-bottom))+8.5rem)] z-40 rounded-full bg-ink px-4 py-2.5 font-display text-sm font-700 text-white ring-1 ring-white/70 shadow-[0_0_10px_1px_rgba(255,255,255,0.28),0_6px_16px_rgba(0,0,0,0.3)] transition-colors hover:bg-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink lg:hidden"
-      >
-        {labels.tab}
-      </button>
 
       <div
         aria-hidden

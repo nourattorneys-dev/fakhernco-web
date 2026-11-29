@@ -97,7 +97,12 @@ export async function Homepage({ locale = 'en' }: { locale?: Locale }) {
           className="absolute inset-0 z-10 bg-gradient-to-r from-black/92 via-black/70 to-black/30 rtl:bg-gradient-to-l lg:via-black/55 lg:to-black/10"
         />
 
-        <div className="site-container relative z-20 flex flex-col pb-10 pt-10 sm:py-16 lg:block lg:py-20">
+        {/*
+          pe-14 below lg: the "Ask a question" tab sits on the inline-end
+          edge (about 2.3rem wide), so the copy and buttons stop short of it.
+          lg restores the container's own 2.5rem.
+        */}
+        <div className="site-container relative z-20 flex flex-col pb-10 pe-14 pt-10 sm:py-16 lg:block lg:pe-10 lg:py-20">
           {hero?.heroEyebrow && (
             <p className="eyebrow max-w-[46ch] text-white/75">{hero.heroEyebrow}</p>
           )}
