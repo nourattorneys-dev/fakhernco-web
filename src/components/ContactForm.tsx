@@ -20,11 +20,18 @@ type State = 'idle' | 'sending' | 'sent' | 'error';
 export function ContactForm({
   locale = 'en',
   services = [],
+  compact = false,
 }: {
   locale?: Locale;
   services?: string[];
+  /**
+   * Tighter spacing, shorter fields and a 3-line message box, for the
+   * "Ask a question" side panel, where the full form ran well past the fold.
+   */
+  compact?: boolean;
 }) {
   const s = t(locale);
+  const c = compact ? COMPACT : ROOMY;
   const [state, setState] = useState<State>('idle');
   const [error, setError] = useState<string | null>(null);
 
@@ -118,7 +125,7 @@ export function ContactForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-5">
+    <form onSubmit={onSubmit} className={`flex flex-col ${c.gap}`}>
       {/*
         Honeypot. Hidden from people, filled in by bots. Not display:none —
         some bots skip those — and aria-hidden + tabIndex keep it away from
@@ -129,10 +136,10 @@ export function ContactForm({
         <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field label={s.fullName} name="name" required autoComplete="name" />
-        <Field label={s.email} name="email" type="email" required autoComplete="email" />
-        <Field label={s.phone} name="phone" type="tel" autoComplete="tel" />
+      <div className={`grid sm:grid-cols-2 ${c.gap}`}>
+        <Field c={c} label={s.fullName} name="name" required autoComplete="name" />
+        <Field c={c} label={s.email} name="email" type="email" required autoComplete="email" />
+        <Field c={c} label={s.phone} name="phone" type="tel" autoComplete="tel" />
         {/*
           min-w-0 is load-bearing.
 
@@ -144,11 +151,11 @@ export function ContactForm({
           The options come from the CMS, so the longest one is not fixed and
           this cannot be solved by shortening a label.
         */}
-        <label className="flex min-w-0 flex-col gap-2">
-          <span className="font-display text-sm font-600 text-ink">{s.howCanWeHelp}</span>
+        <label className={`flex min-w-0 flex-col ${c.labelGap}`}>
+          <span className={`font-display font-600 text-ink ${c.label}`}>{s.howCanWeHelp}</span>
           <select
             name="service"
-            className="w-full border border-line bg-surface px-4 py-3 text-[0.9375rem] focus:border-ink focus:outline-none"
+            className={`w-full border border-line bg-surface focus:border-ink focus:outline-none ${c.input}`}
             defaultValue=""
           >
             <option value="" disabled>
@@ -163,20 +170,20 @@ export function ContactForm({
         </label>
       </div>
 
-      <label className="flex min-w-0 flex-col gap-2">
-        <span className="font-display text-sm font-600 text-ink">
+      <label className={`flex min-w-0 flex-col ${c.labelGap}`}>
+        <span className={`font-display font-600 text-ink ${c.label}`}>
           {s.yourMessage} <span className="text-muted">*</span>
         </span>
         <textarea
           name="message"
           required
-          rows={6}
-          className="w-full border border-line bg-surface px-4 py-3 text-[0.9375rem] focus:border-ink focus:outline-none"
+          rows={c.rows}
+          className={`w-full border border-line bg-surface focus:border-ink focus:outline-none ${c.input}`}
           placeholder={s.messagePlaceholder}
         />
       </label>
 
-      <label className="flex items-start gap-3 text-sm text-body">
+      <label className={`flex items-start gap-3 text-body ${c.consent}`}>
         <input type="checkbox" name="consent" value="true" className="mt-1 accent-[#141414]" />
         <span>{s.consent}</span>
       </label>
@@ -191,7 +198,7 @@ export function ContactForm({
         <button
           type="submit"
           disabled={state === 'sending'}
-          className="bg-ink px-8 py-3.5 font-display text-sm font-700 text-white transition-colors hover:bg-ink-2 disabled:opacity-50"
+          className={`bg-ink font-display text-sm font-700 text-white transition-colors hover:bg-ink-2 disabled:opacity-50 ${c.button}`}
         >
           {state === 'sending' ? s.sending : s.sendEnquiry}
         </button>
@@ -200,13 +207,35 @@ export function ContactForm({
   );
 }
 
+/** Class sets for the two densities. */
+const ROOMY = {
+  gap: 'gap-5',
+  labelGap: 'gap-2',
+  label: 'text-sm',
+  input: 'px-4 py-3 text-[0.9375rem]',
+  rows: 6,
+  consent: 'text-sm',
+  button: 'px-8 py-3.5',
+};
+const COMPACT: typeof ROOMY = {
+  gap: 'gap-3',
+  labelGap: 'gap-1',
+  label: 'text-[0.8125rem]',
+  input: 'px-3 py-2 text-sm',
+  rows: 3,
+  consent: 'text-xs',
+  button: 'px-6 py-3',
+};
+
 function Field({
+  c,
   label,
   name,
   type = 'text',
   required = false,
   autoComplete,
 }: {
+  c: typeof ROOMY;
   label: string;
   name: string;
   type?: string;
@@ -214,8 +243,8 @@ function Field({
   autoComplete?: string;
 }) {
   return (
-    <label className="flex min-w-0 flex-col gap-2">
-      <span className="font-display text-sm font-600 text-ink">
+    <label className={`flex min-w-0 flex-col ${c.labelGap}`}>
+      <span className={`font-display font-600 text-ink ${c.label}`}>
         {label} {required && <span className="text-muted">*</span>}
       </span>
       <input
@@ -223,7 +252,7 @@ function Field({
         type={type}
         required={required}
         autoComplete={autoComplete}
-        className="w-full border border-line bg-surface px-4 py-3 text-[0.9375rem] focus:border-ink focus:outline-none"
+        className={`w-full border border-line bg-surface focus:border-ink focus:outline-none ${c.input}`}
       />
     </label>
   );

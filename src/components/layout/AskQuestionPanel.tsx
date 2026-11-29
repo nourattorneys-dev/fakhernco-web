@@ -96,10 +96,10 @@ export function AskQuestionPanel({
         inert={!open}
         className={`fixed inset-y-0 end-0 z-[61] w-full max-w-[28rem] overflow-y-auto bg-surface shadow-[-8px_0_32px_rgba(0,0,0,0.2)] transition-transform duration-300 motion-reduce:transition-none ${open ? 'translate-x-0' : 'translate-x-full rtl:-translate-x-full'}`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
+        <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
           <div>
             <p className="eyebrow text-muted">{labels.eyebrow}</p>
-            <h2 id={titleId} className="mt-2 font-display text-2xl font-700 text-ink">
+            <h2 id={titleId} className="mt-1 font-display text-xl font-700 text-ink">
               {labels.tab}
             </h2>
           </div>
@@ -113,10 +113,10 @@ export function AskQuestionPanel({
             <span aria-hidden>×</span>
           </button>
         </div>
-        <div className="px-6 py-6">
-          <p className="prose-body">{labels.lead}</p>
-          <div className="mt-6">
-            <ContactForm locale={locale} services={services} />
+        <div className="px-6 py-5">
+          <p className="text-sm leading-relaxed text-body">{labels.lead}</p>
+          <div className="mt-4">
+            <ContactForm locale={locale} services={services} compact />
           </div>
         </div>
       </div>
