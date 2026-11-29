@@ -123,11 +123,12 @@ export async function Homepage({ locale = 'en' }: { locale?: Locale }) {
           </p>
 
           {/*
-            Phones: stacked, full width so the two match, and pushed to the
-            bottom of the photo (mt-auto) with the text left at the top.
-            Larger screens: a row under the text.
+            Phones: stacked, full width, pushed to the bottom of the photo
+            (mt-auto) with the text left at the top. Larger screens: a row of
+            two EQUAL columns, each as wide as the wider button (a max-content
+            grid sizes 1fr tracks to the largest item).
           */}
-          <div className="mt-auto flex flex-col gap-3 pt-10 sm:flex-row sm:flex-wrap sm:items-center lg:mt-10 lg:pt-0">
+          <div className="mt-auto grid gap-3 pt-10 sm:w-max sm:grid-cols-2 lg:mt-10 lg:pt-0">
             <Link
               href={href(locale, '/contact-us', localePaths)}
               className="bg-white px-7 py-3.5 text-center font-display text-sm font-700 text-ink transition-colors hover:bg-white/85"

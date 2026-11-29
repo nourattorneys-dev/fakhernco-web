@@ -206,8 +206,8 @@ export function LandingArticle({
               {page.subhead}
             </p>
           )}
-          {/* Stacked and full width on phones so the two buttons match; a row above. */}
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          {/* Stacked and full width on phones; above that, two equal columns. */}
+          <div className="mt-9 grid gap-3 sm:w-max sm:grid-cols-2">
             <a
               href="#enquire"
               className="bg-white px-7 py-3.5 text-center font-display text-sm font-700 text-ink transition-colors hover:bg-white/85"
