@@ -57,10 +57,12 @@ export async function Homepage({ locale = 'en' }: { locale?: Locale }) {
       {/*
         Hero: full-bleed photograph with the copy set over it.
 
-        On phones and tablets the copy starts at the top and the section is as
-        tall as the copy. A forced 78vh with the copy centred put about 90px of
-        empty photo above the eyebrow on a phone and pushed the buttons below
-        the fold. Desktop keeps the tall, vertically centred hero.
+        On phones and tablets the copy starts at the top, and the section is
+        at least 40rem or the rest of the first screen, whichever is smaller
+        (7rem is the top bar plus header), so the photo shows below the buttons
+        without pushing them off screen. A forced 78vh with the copy centred put
+        about 90px of empty photo above the eyebrow. Desktop keeps the tall,
+        vertically centred hero.
         The photograph is the only colour on the page — everything around it
         is black, white and grey, which is what lets it carry the composition.
 
@@ -70,7 +72,7 @@ export async function Homepage({ locale = 'en' }: { locale?: Locale }) {
         It is a logical-direction gradient, so it flips with the text in RTL
         and the darkened side stays under the words.
       */}
-      <section className="relative flex items-start overflow-hidden bg-ink lg:min-h-[clamp(30rem,78vh,46rem)] lg:items-center">
+      <section className="relative flex min-h-[min(40rem,calc(100svh_-_7rem))] items-start overflow-hidden bg-ink lg:min-h-[clamp(30rem,78vh,46rem)] lg:items-center">
         {/*
           Positive z-indices, layered explicitly.
 
