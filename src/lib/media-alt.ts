@@ -2,7 +2,7 @@ import type { Locale } from './locale';
 
 /**
  * Arabic and German alt text for the shared photos: the homepage hero slides
- * and section images, the ad landing page heroes, and the logo.
+ * and section images, the practice area header photos, the ad landing page heroes, and the logo.
  *
  * Strapi's media library is not localised, so a file has one alternativeText
  * and it is English. Image BLOCKS inside pages carry their own per-locale alt,
@@ -58,6 +58,34 @@ const ALT: Record<string, Record<Exclude<Locale, 'en'>, string>> = {
   'abu-dhabi-corniche-night.jpg': {
     ar: 'أفق أبوظبي ليلاً من كاسر الأمواج على الكورنيش',
     de: 'Die Skyline von Abu Dhabi bei Nacht, vom Wellenbrecher an der Corniche aus gesehen',
+  },
+  'courthouse-columns.jpg': {
+    ar: "أعمدة حجرية لمبنى محكمة من الأسفل",
+    de: "Steinsäulen eines Gerichtsgebäudes, von unten gesehen",
+  },
+  'signing-a-contract-document.jpg': {
+    ar: "يد توقّع عقداً على مكتب خشبي",
+    de: "Eine Hand unterschreibt einen Vertrag auf einem Holzschreibtisch",
+  },
+  'dubai-downtown-aerial.jpg': {
+    ar: "منظر جوي لوسط مدينة دبي ومركزها المالي",
+    de: "Luftaufnahme von Downtown Dubai und dem Finanzviertel",
+  },
+  'private-consultation.jpg': {
+    ar: "رجلان في استشارة خاصة هادئة",
+    de: "Zwei Männer in einem ruhigen, vertraulichen Gespräch",
+  },
+  'notary-stamp-on-document.jpg': {
+    ar: "ختم مطاطي على مستند قانوني مفتوح",
+    de: "Stempel auf einem aufgeschlagenen juristischen Dokument",
+  },
+  'team-meeting-city-view.jpg': {
+    ar: "اجتماع فريق في مكتب يطل على المدينة",
+    de: "Teambesprechung in einem Büro mit Blick auf die Stadt",
+  },
+  'advisers-reviewing-documents.jpg': {
+    ar: "مستشارون يراجعون المستندات مع عميل",
+    de: "Berater prüfen Unterlagen mit einem Mandanten",
   },
 };
 export function altIn(img: { alt: string; name?: string }, locale: Locale): string {

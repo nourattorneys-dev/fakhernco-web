@@ -7,6 +7,7 @@ import { LOCALE_DATE, pathIn, type Locale } from '@/lib/locale';
 import { t } from '@/lib/ui';
 import type { Doc } from '@/lib/content';
 import { TEAM_PAGE_SLUG, TeamSection } from '@/components/TeamSection';
+import { HEADER_WITH_PHOTO, HeaderPhoto } from '@/components/HeaderPhoto';
 
 /**
  * A document page for a NON-DEFAULT locale.
@@ -63,7 +64,8 @@ export function DocumentArticle({
       />
 
       <header className="border-b border-line bg-surface-alt">
-        <div className="site-container section-tight">
+        <div className={`site-container section-tight ${doc.headerImage ? HEADER_WITH_PHOTO : ''}`}>
+          <div>
           <nav aria-label={s.breadcrumb} className="text-xs text-muted">
             <Link href={home} className="hover:text-ink">
               {s.home}
@@ -108,6 +110,8 @@ export function DocumentArticle({
               ))}
             </p>
           )}
+          </div>
+          {doc.headerImage && <HeaderPhoto image={doc.headerImage} locale={locale} />}
         </div>
       </header>
 

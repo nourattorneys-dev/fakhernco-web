@@ -16,6 +16,7 @@ import { articleSchema, breadcrumbSchema, faqSchema, graph, serviceSchema } from
 import { TEL_HREF } from '@/lib/contact';
 import { TEAM_PAGE_SLUG, TeamSection } from '@/components/TeamSection';
 import { DEFAULT_OG_IMAGE } from '@/lib/site';
+import { HEADER_WITH_PHOTO, HeaderPhoto } from '@/components/HeaderPhoto';
 
 export const revalidate = 300;
 
@@ -118,7 +119,8 @@ export default async function DocumentPage({ params }: { params: Promise<{ slug:
       />
 
       <header className="border-b border-line bg-surface-alt">
-        <div className="site-container section-tight">
+        <div className={`site-container section-tight ${doc.headerImage ? HEADER_WITH_PHOTO : ''}`}>
+          <div>
           <nav aria-label="Breadcrumb" className="text-xs text-muted">
             <Link href="/" className="hover:text-ink">Home</Link>
             {doc.practiceArea && (
@@ -156,6 +158,8 @@ export default async function DocumentPage({ params }: { params: Promise<{ slug:
               )}
             </p>
           )}
+          </div>
+          {doc.headerImage && <HeaderPhoto image={doc.headerImage} locale="en" />}
         </div>
       </header>
 

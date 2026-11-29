@@ -64,6 +64,8 @@ export type Doc = {
   practiceArea?: { title: string; slug: string } | null;
   /** The article's title card (posts only), used for og:image and listings. */
   image?: MediaImage | null;
+  /** Header photo: the practice area's own, or a service page's practice area's. */
+  headerImage?: MediaImage | null;
 };
 
 export type MediaImage = { src: string; alt: string; width: number; height: number; name?: string };
@@ -276,6 +278,7 @@ const mapDoc = (raw: Record<string, any>, kind: Doc['kind']): Doc => ({
   categories: (raw.categories ?? []).map((c: any) => ({ name: c.name, slug: c.slug })),
   practiceArea: raw.practiceArea ? { title: raw.practiceArea.title, slug: raw.practiceArea.slug } : null,
   image: mediaImage(raw.featuredImage, raw.title ?? ''),
+  headerImage: mediaImage(kind === 'practice-area' ? raw.heroImage : raw.practiceArea?.heroImage),
   blocks: tidyBlocks(((raw.blocks ?? []) as StrapiComponent[]).map(toBlock).filter(Boolean) as Block[]),
 });
 
@@ -327,7 +330,7 @@ async function findBySlug(
 }
 
 export async function getPage(slug: string, locale = 'en'): Promise<Doc | null> {
-  const raw = await findBySlug('pages', slug, { 'populate[practiceArea]': 'true' }, locale);
+  const raw = await findBySlug('pages', slug, { 'populate[practiceArea][populate][heroImage]': 'true' }, locale);
   return raw ? mapDoc(raw, 'page') : null;
 }
 
@@ -347,7 +350,7 @@ export async function getCaseStudy(slug: string, locale = 'en'): Promise<Doc | n
 }
 
 export async function getPracticeArea(slug: string, locale = 'en'): Promise<Doc | null> {
-  const raw = await findBySlug('practice-areas', slug, {}, locale);
+  const raw = await findBySlug('practice-areas', slug, { 'populate[heroImage]': 'true' }, locale);
   return raw ? mapDoc(raw, 'practice-area') : null;
 }
 
