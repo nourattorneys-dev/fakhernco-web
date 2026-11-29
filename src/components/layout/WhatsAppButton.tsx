@@ -12,6 +12,9 @@ import { PhoneGlyph } from '@/components/icons/PhoneGlyph';
  * On the landing pages' phones the sticky action bar already has Call, so the
  * round Call button hides there (globals.css, [data-call-fab]).
  *
+ * The Call button is ink, so it gets a white ring and a soft white glow:
+ * without them it disappears over the black hero and the dark footer.
+ *
  * COLOUR
  * WhatsApp brand green, white glyph — the official lockup. This is the one
  * deliberate exception to the site's monochrome palette: the entire value of
@@ -50,15 +53,16 @@ export function WhatsAppButton({ locale = 'en' }: { locale?: Locale }) {
         aria-label={s.landing.callAria(PHONE.DISPLAY)}
         title={s.landing.callAria(PHONE.DISPLAY)}
         className="
-          flex h-12 w-12 items-center justify-center rounded-full
-          bg-ink text-white shadow-lg shadow-black/25
+          flex h-14 w-14 items-center justify-center rounded-full
+          bg-ink text-white ring-2 ring-white
+          shadow-[0_0_14px_2px_rgba(255,255,255,0.45),0_6px_16px_rgba(0,0,0,0.3)]
           transition-[background-color,transform] duration-200
           hover:bg-ink-2 hover:scale-105
           focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink
           motion-reduce:transition-none motion-reduce:hover:scale-100
         "
       >
-        <PhoneGlyph className="h-6 w-6" />
+        <PhoneGlyph className="h-7 w-7" />
       </a>
       <a
         href={WHATSAPP_URL(s.whatsappPrefill)}
