@@ -98,17 +98,18 @@ export async function Homepage({ locale = 'en' }: { locale?: Locale }) {
         />
 
         {/*
-          pe-14 below lg: the "Ask a question" tab sits on the inline-end
-          edge (about 2.3rem wide), so the copy and buttons stop short of it.
-          lg restores the container's own 2.5rem.
+          The text (eyebrow, headline, paragraph) carries pe-9 below lg: the
+          "Ask a question" tab sits mid-way down the inline-end edge, about
+          2.3rem wide, and the text ran under it. The buttons keep the full
+          width; they sit lower, clear of the tab.
         */}
-        <div className="site-container relative z-20 flex flex-col pb-10 pe-14 pt-10 sm:py-16 lg:block lg:pe-10 lg:py-20">
+        <div className="site-container relative z-20 flex flex-col pb-10 pt-10 sm:py-16 lg:block lg:py-20">
           {hero?.heroEyebrow && (
-            <p className="eyebrow max-w-[46ch] text-white/75">{hero.heroEyebrow}</p>
+            <p className="eyebrow max-w-[46ch] pe-9 text-white/75 lg:pe-0">{hero.heroEyebrow}</p>
           )}
 
           {/* The page's single H1. Content blocks can only emit h2-h4. */}
-          <h1 className="mt-5 text-hero text-white">
+          <h1 className="mt-5 pe-9 text-hero text-white lg:pe-0">
             <span className="block">{titleHead}</span>
             {titleTail.length > 0 && (
               <span className="block text-white/55">
@@ -117,7 +118,7 @@ export async function Homepage({ locale = 'en' }: { locale?: Locale }) {
             )}
           </h1>
 
-          <p className="mt-7 max-w-[50ch] text-lg leading-relaxed text-white/80">
+          <p className="mt-7 max-w-[50ch] pe-9 text-lg leading-relaxed text-white/80 lg:pe-0">
             {hero?.heroText}
           </p>
 
