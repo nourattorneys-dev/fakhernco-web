@@ -27,7 +27,10 @@ const FOCUS_Y: Record<string, string> = {
  * lets the black section background show through mid-transition, which reads
  * as a flicker. A slow zoom-out (1.06 to 1) runs while each photo is up.
  *
- * Under prefers-reduced-motion it is the first photo, still.
+ * Under prefers-reduced-motion the photos still change, as a plain crossfade
+ * without the zoom: that is what iOS itself does with Reduce Motion on, swapping
+ * movement for dissolves. Stopping on the first photo instead looked broken on
+ * an iPhone with the setting on (2026-11-29).
  */
 export function HeroSlides({
   slides,
@@ -47,8 +50,14 @@ export function HeroSlides({
     `${pct(hold + fade)}{opacity:1}` +
     `${pct(hold + 2 * fade)}{opacity:0;transform:scale(1)}` +
     `100%{opacity:0;transform:scale(1)}}` +
+    `@keyframes hero-dissolve{` +
+    `0%{opacity:0}` +
+    `${pct(fade)}{opacity:1}` +
+    `${pct(hold + fade)}{opacity:1}` +
+    `${pct(hold + 2 * fade)}{opacity:0}` +
+    `100%{opacity:0}}` +
     `.hero-slide{animation:hero-fade ${cycle}s linear infinite both}` +
-    `@media (prefers-reduced-motion:reduce){.hero-slide{animation:none}.hero-slide[data-rest]{display:none}}`;
+    `@media (prefers-reduced-motion:reduce){.hero-slide{animation-name:hero-dissolve}}`;
 
   return (
     <div className="absolute inset-0 z-0">
@@ -61,7 +70,6 @@ export function HeroSlides({
           fill
           priority={i === 0}
           sizes="100vw"
-          data-rest={i > 0 ? '' : undefined}
           style={{
             animationDelay: `${i * SLOT - FADE}s`,
             ['--focus-y' as string]: FOCUS_Y[slide.name ?? ''] ?? '50%',

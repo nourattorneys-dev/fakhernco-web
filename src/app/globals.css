@@ -307,7 +307,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after {
+  /*
+    The hero photos are exempt: under Reduce Motion they still change, as a
+    slow dissolve with no zoom (HeroSlides.tsx), which is how iOS itself treats
+    the setting. Clamped to 0.01ms they flashed through once and ended blank.
+  */
+  *:not(.hero-slide), *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }

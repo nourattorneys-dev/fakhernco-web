@@ -73,14 +73,18 @@ export function AskQuestionPanel({
           lastTrigger.current = tabRef.current;
           setOpen(true);
         }}
-        className="fixed end-0 top-1/2 z-40 -translate-y-1/2 rounded-s-lg bg-ink px-2.5 py-4 font-display text-[0.8125rem] font-700 tracking-wide text-white ring-1 ring-white/70 shadow-[0_0_10px_1px_rgba(255,255,255,0.28),0_6px_16px_rgba(0,0,0,0.3)] transition-colors hover:bg-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        /*
+          A horizontal label turned onto the page edge with a transform, not
+          writing-mode: iOS Safari sizes a button around a vertical-text child
+          wrongly and clipped the tab (2026-11-29). The box starts at the edge,
+          is turned about its bottom corner so its top edge faces the page,
+          then moved up by its own height plus half its length, which centres
+          it on top: 50%. Reads bottom-to-top in English, top-to-bottom in
+          Arabic, as the writing-mode version did.
+        */
+        className="fixed top-1/2 z-40 whitespace-nowrap rounded-t-lg bg-ink px-4 py-2.5 font-display text-[0.8125rem] font-700 tracking-wide text-white ring-1 ring-white/70 shadow-[0_0_10px_1px_rgba(255,255,255,0.28)] transition-colors hover:bg-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ltr:right-0 ltr:origin-bottom-right ltr:[transform:translateY(-100%)_rotate(-90deg)_translateX(50%)] rtl:left-0 rtl:origin-bottom-left rtl:[transform:translateY(-100%)_rotate(90deg)_translateX(-50%)]"
       >
-        {/*
-          Vertical text on the span, not the button: writing-mode on the fixed
-          element itself turns its inline axis vertical, and `end-0` then no
-          longer means the right-hand edge.
-        */}
-        <span className="block [writing-mode:vertical-rl] ltr:rotate-180">{labels.tab}</span>
+        {labels.tab}
       </button>
 
 
