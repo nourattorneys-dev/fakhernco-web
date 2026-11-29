@@ -3,8 +3,8 @@ import { altIn } from '@/lib/media-alt';
 import type { Locale } from '@/lib/locale';
 
 /** Seconds each photo leads, and how long one takes to fade over the last. */
-const SLOT = 7;
-const FADE = 1.6;
+const SLOT = 4;
+const FADE = 1.2;
 
 /**
  * Vertical focus per photo, by file name. The hero is far wider than the 3:2
