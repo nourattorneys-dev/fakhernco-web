@@ -92,22 +92,14 @@ unreadable and at 16px it is a grey smear. **Replace all three with a monogram
 when one exists** — neither this repo nor the CMS has a square mark today, only
 the bilingual wordmark.
 
-**`LEGACY_IMAGES` in `src/lib/content.ts` is a shim, and it should not last.**
-78 image blocks across 18 CMS entries point at the dead
-`fakhernco.com/wp-content` origin with no uploaded `file`, so they rendered
-broken. The table remaps them onto files that exist in the media library —
-seven are the same photograph, the rest are generic stock standing in for
-originals that died with the WordPress box.
+**Image blocks render their uploaded `file` only.** `legacySrc` (a dead
+fakhernco.com/wp-content URL) is ignored, and a block without a file is dropped
+rather than shown broken. The `LEGACY_IMAGES` stand-in table is gone: in Nov
+2026 every image block in the CMS got its real file attached by
+`fakhernco-cms/scripts/attach-legacy-images.mjs`, matched by filename.
+`scripts/relink-legacy-images.mjs` is superseded for that database.
 
-The real fix is `npm run fix:images -- --include-edited --substitute --apply
---token=…`, which writes the `file` relations into the CMS; it was not run
-because no write token was available. **Once it has been, delete the table and
-`legacyImage()`** — the `file` branch takes over and the shim is dead weight.
-It is also fragile on purpose-of-record: the paths carry Strapi's content
-hashes, so a file re-uploaded under the same name gets a new URL and stops
-matching, silently.
-
-**`tidyBlocks()` in the same file is the other half of that shim.** The
+**`tidyBlocks()` in `src/lib/content.ts` is a content shim.** The
 /about-us timeline stores each year as its own bare paragraph before the
 section heading — "2008", then "The Foundation of Expertise" — which reads as
 a stray number. It merges them, structurally, so it holds in every locale.
