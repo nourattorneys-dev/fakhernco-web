@@ -15,7 +15,6 @@ const FADE = 1.2;
  */
 const FOCUS_Y: Record<string, string> = {
   'abu-dhabi-corniche-night.jpg': '78%',
-  'dubai-skyline-night.jpg': '60%',
 };
 
 /**

@@ -47,13 +47,13 @@ const ALT: Record<string, Record<Exclude<Locale, 'en'>, string>> = {
     ar: "شعار فاخر ومشاركوه",
     de: "Logo von Fakher & Co",
   },
-  'abu-dhabi-sunset-skyline.jpg': {
-    ar: 'غروب الشمس فوق أفق أبوظبي والبحر',
-    de: 'Sonnenuntergang über der Skyline von Abu Dhabi und dem Meer',
+  'abu-dhabi-skyline-palm-park.jpg': {
+    ar: 'أفق أبوظبي خلف بحيرة في حديقة تحيط بها أشجار النخيل',
+    de: 'Die Skyline von Abu Dhabi hinter einem Parksee mit Palmen',
   },
-  'dubai-skyline-night.jpg': {
-    ar: 'أفق دبي ليلاً ويتوسطه برج خليفة',
-    de: 'Die Skyline von Dubai mit dem Burj Khalifa bei Nacht',
+  'dubai-burj-khalifa-dusk.jpg': {
+    ar: 'برج خليفة وشارع الشيخ زايد في دبي عند الغروب',
+    de: 'Burj Khalifa und die Sheikh Zayed Road in Dubai in der Abenddämmerung',
   },
   'abu-dhabi-corniche-night.jpg': {
     ar: 'أفق أبوظبي ليلاً من كاسر الأمواج على الكورنيش',
