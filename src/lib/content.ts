@@ -475,6 +475,8 @@ export type Homepage = {
   heroTitle: string | null;
   heroText: string | null;
   heroImage: { src: string; alt: string; name?: string } | null;
+  /** Two or more: the hero crossfades through them, in order. */
+  heroSlides: { src: string; alt: string; name?: string }[];
   sectionImages: { src: string; alt: string; name?: string }[];
 };
 
@@ -515,6 +517,7 @@ export async function getHomepage(locale = 'en'): Promise<Homepage | null> {
   const res = await optionalSingleType<{ data: Record<string, any> | null }>('homepage', {
     locale,
     'populate[heroImage]': 'true',
+    'populate[heroSlides]': 'true',
     'populate[sectionImages]': 'true',
   });
   const d = res?.data;
@@ -525,6 +528,12 @@ export async function getHomepage(locale = 'en'): Promise<Homepage | null> {
     heroTitle: d.heroTitle ?? null,
     heroText: d.heroText ?? null,
     heroImage: src ? { src, alt: d.heroImage?.alternativeText ?? '', name: d.heroImage?.name } : null,
+    heroSlides: ((d.heroSlides ?? []) as any[])
+      .map((f) => {
+        const url = mediaUrl(f?.url);
+        return url ? { src: url, alt: f?.alternativeText ?? '', name: f?.name } : null;
+      })
+      .filter(Boolean) as { src: string; alt: string; name?: string }[],
     sectionImages: ((d.sectionImages ?? []) as any[])
       .map((f) => {
         const url = mediaUrl(f?.url);

@@ -5,6 +5,7 @@ import { HomeSections } from '@/components/home/HomeSections';
 import { LOCALE_DATE, type Locale } from '@/lib/locale';
 import { t, href } from '@/lib/ui';
 import { altIn } from '@/lib/media-alt';
+import { HeroSlides } from './HeroSlides';
 
 /**
  * The homepage, in either locale.
@@ -72,7 +73,9 @@ export async function Homepage({ locale = 'en' }: { locale?: Locale }) {
           stacking context, so the image would sit behind the section's own
           background and be painted over entirely.
         */}
-        {hero?.heroImage && (
+        {hero && hero.heroSlides.length > 1 ? (
+          <HeroSlides slides={hero.heroSlides} locale={locale} />
+        ) : hero?.heroImage && (
           <Image
             src={hero.heroImage.src}
             alt={altIn(hero.heroImage, locale)}

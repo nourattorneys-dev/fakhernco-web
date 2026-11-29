@@ -1,8 +1,8 @@
 import type { Locale } from './locale';
 
 /**
- * Arabic and German alt text for the shared photos: the homepage hero and
- * section images, the ad landing page heroes, and the logo.
+ * Arabic and German alt text for the shared photos: the homepage hero slides
+ * and section images, the ad landing page heroes, and the logo.
  *
  * Strapi's media library is not localised, so a file has one alternativeText
  * and it is English. Image BLOCKS inside pages carry their own per-locale alt,
@@ -47,8 +47,19 @@ const ALT: Record<string, Record<Exclude<Locale, 'en'>, string>> = {
     ar: "شعار فاخر ومشاركوه",
     de: "Logo von Fakher & Co",
   },
+  'abu-dhabi-sunset-skyline.jpg': {
+    ar: 'غروب الشمس فوق أفق أبوظبي والبحر',
+    de: 'Sonnenuntergang über der Skyline von Abu Dhabi und dem Meer',
+  },
+  'dubai-skyline-night.jpg': {
+    ar: 'أفق دبي ليلاً ويتوسطه برج خليفة',
+    de: 'Die Skyline von Dubai mit dem Burj Khalifa bei Nacht',
+  },
+  'abu-dhabi-corniche-night.jpg': {
+    ar: 'أفق أبوظبي ليلاً من كاسر الأمواج على الكورنيش',
+    de: 'Die Skyline von Abu Dhabi bei Nacht, vom Wellenbrecher an der Corniche aus gesehen',
+  },
 };
-
 export function altIn(img: { alt: string; name?: string }, locale: Locale): string {
   if (locale === 'en') return img.alt;
   return (img.name && ALT[img.name]?.[locale]) || '';
