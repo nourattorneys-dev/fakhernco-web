@@ -12,8 +12,9 @@ import { PhoneGlyph } from '@/components/icons/PhoneGlyph';
  * On the landing pages' phones the sticky action bar already has Call, so the
  * round Call button hides there (globals.css, [data-call-fab]).
  *
- * The Call button is ink, so it gets a white ring and a soft white glow:
- * without them it disappears over the black hero and the dark footer.
+ * Both buttons (and the Ask tab) get a thin white ring and a dim white glow:
+ * the ink Call button otherwise disappears over the black hero and the dark
+ * sections, and the three read as one set.
  *
  * COLOUR
  * WhatsApp brand green, white glyph — the official lockup. This is the one
@@ -54,8 +55,8 @@ export function WhatsAppButton({ locale = 'en' }: { locale?: Locale }) {
         title={s.landing.callAria(PHONE.DISPLAY)}
         className="
           flex h-14 w-14 items-center justify-center rounded-full
-          bg-ink text-white ring-2 ring-white
-          shadow-[0_0_14px_2px_rgba(255,255,255,0.45),0_6px_16px_rgba(0,0,0,0.3)]
+          bg-ink text-white ring-1 ring-white/70
+          shadow-[0_0_10px_1px_rgba(255,255,255,0.28),0_6px_16px_rgba(0,0,0,0.3)]
           transition-[background-color,transform] duration-200
           hover:bg-ink-2 hover:scale-105
           focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink
@@ -72,7 +73,8 @@ export function WhatsAppButton({ locale = 'en' }: { locale?: Locale }) {
         title={s.whatsappLabel}
         className="
           group flex h-14 w-14 items-center justify-center rounded-full
-          bg-whatsapp text-white shadow-lg shadow-black/25
+          bg-whatsapp text-white ring-1 ring-white/70
+          shadow-[0_0_10px_1px_rgba(255,255,255,0.28),0_6px_16px_rgba(0,0,0,0.3)]
           transition-[background-color,transform] duration-200
           hover:bg-whatsapp-dark hover:scale-105
           focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink

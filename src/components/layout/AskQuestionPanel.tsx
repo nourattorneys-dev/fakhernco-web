@@ -67,7 +67,7 @@ export function AskQuestionPanel({
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="fixed end-0 top-1/2 z-40 -translate-y-1/2 rounded-s-lg bg-ink px-2.5 py-4 font-display text-[0.8125rem] font-700 tracking-wide text-white ring-2 ring-white shadow-[0_0_14px_2px_rgba(255,255,255,0.45),0_6px_16px_rgba(0,0,0,0.3)] transition-colors hover:bg-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        className="fixed end-0 top-1/2 z-40 -translate-y-1/2 rounded-s-lg bg-ink px-2.5 py-4 font-display text-[0.8125rem] font-700 tracking-wide text-white ring-1 ring-white/70 shadow-[0_0_10px_1px_rgba(255,255,255,0.28),0_6px_16px_rgba(0,0,0,0.3)] transition-colors hover:bg-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
         {/*
           Vertical text on the span, not the button: writing-mode on the fixed
