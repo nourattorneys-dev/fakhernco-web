@@ -53,6 +53,8 @@ export function NavGroup({
   const [open, setOpen] = useState(false);
   /** Hover suppressed after a client-side navigation, until the pointer leaves. */
   const [suppressed, setSuppressed] = useState(false);
+  /** How the chevron was last pressed: 'mouse', 'touch' or 'pen'. */
+  const pointer = useRef('mouse');
 
   useEffect(() => {
     if (pathname !== seen.current) {
@@ -102,9 +104,27 @@ export function NavGroup({
           aria-expanded={open}
           aria-label={toggleLabel ?? label}
           data-on={open ? '' : undefined}
-          onClick={() => {
-            setOpen((v) => !v);
-            setSuppressed(false);
+          onPointerDown={(e) => {
+            pointer.current = e.pointerType;
+          }}
+          onClick={(e) => {
+            /*
+              With a mouse the panel is usually already showing, because the
+              pointer is hovering over the group, so a click on the chevron
+              means "close". Toggling `open` alone left it on screen, held open
+              by :hover. So close whatever is showing, and suppress hover until
+              the pointer leaves. Keyboard (detail 0) and touch keep a plain
+              toggle: no real hover is involved there.
+            */
+            const byMouse = e.detail > 0 && pointer.current === 'mouse';
+            const showing = open || (byMouse && !suppressed && root.current?.matches(':hover'));
+            if (showing) {
+              setOpen(false);
+              setSuppressed(true);
+            } else {
+              setOpen(true);
+              setSuppressed(false);
+            }
           }}
           className="-ms-0.5 p-2 text-[0.55rem] text-muted transition-transform data-[on]:rotate-180"
         >
