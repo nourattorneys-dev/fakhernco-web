@@ -36,7 +36,10 @@ export function NavGroup({
   label,
   children,
   wide = false,
+  toggleLabel,
 }: {
+  /** The chevron's accessible name, in the page's language. */
+  toggleLabel?: string;
   href: string;
   label: string;
   children: React.ReactNode;
@@ -97,7 +100,7 @@ export function NavGroup({
         <button
           type="button"
           aria-expanded={open}
-          aria-label={`${label}: show or hide`}
+          aria-label={toggleLabel ?? label}
           data-on={open ? '' : undefined}
           onClick={() => {
             setOpen((v) => !v);

@@ -251,6 +251,10 @@
   body:has([data-action-bar]) [data-whatsapp-fab] {
     bottom: calc(4.5rem + max(0.75rem, env(safe-area-inset-bottom)));
   }
+  /* The bar has its own Call button. */
+  body:has([data-action-bar]) [data-call-fab] {
+    display: none;
+  }
 }
 
 /*
@@ -284,6 +288,7 @@
 
 @media print {
   [data-whatsapp-fab],
+  [data-ask-question],
   [data-action-bar],
   header.sticky,
   .bg-bar {

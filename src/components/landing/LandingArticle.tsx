@@ -206,10 +206,11 @@ export function LandingArticle({
               {page.subhead}
             </p>
           )}
-          <div className="mt-9 flex flex-wrap items-center gap-3">
+          {/* Stacked and full width on phones so the two buttons match; a row above. */}
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <a
               href="#enquire"
-              className="bg-white px-7 py-3.5 font-display text-sm font-700 text-ink transition-colors hover:bg-white/85"
+              className="bg-white px-7 py-3.5 text-center font-display text-sm font-700 text-ink transition-colors hover:bg-white/85"
             >
               {t(locale).requestConsultation}
             </a>
@@ -217,7 +218,7 @@ export function LandingArticle({
               href={WHATSAPP_URL(s.askAbout(page.title))}
               target="_blank"
               rel={WHATSAPP_REL}
-              className="flex items-center gap-2 bg-whatsapp px-6 py-3.5 font-display text-sm font-700 text-ink transition-colors hover:bg-whatsapp-dark"
+              className="flex items-center justify-center gap-2 bg-whatsapp px-6 py-3.5 font-display text-sm font-700 text-ink transition-colors hover:bg-whatsapp-dark"
             >
               <WhatsAppGlyph className="h-5 w-5 shrink-0" />
               <span dir="ltr">{PHONE.COMPACT}</span>

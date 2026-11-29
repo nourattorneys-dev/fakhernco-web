@@ -86,6 +86,8 @@ export const UI = {
     sections: 'Sections',
     menuOpen: 'Menu',
     menuClose: 'Close menu',
+    askQuestion: 'Ask a question',
+    close: 'Close',
     showPages: (section: string) => `${section}: show pages`,
 
     // Contact form
@@ -283,6 +285,8 @@ export const UI = {
     sections: 'الأقسام',
     menuOpen: 'القائمة',
     menuClose: 'إغلاق القائمة',
+    askQuestion: 'اطرح سؤالاً',
+    close: 'إغلاق',
     showPages: (section: string) => `${section}: عرض الصفحات`,
 
     // Contact form
@@ -476,6 +480,8 @@ export const UI = {
     sections: 'Abschnitte',
     menuOpen: 'Menü',
     menuClose: 'Menü schließen',
+    askQuestion: 'Frage stellen',
+    close: 'Schließen',
     showPages: (section: string) => `${section}: Seiten anzeigen`,
 
     // Contact form

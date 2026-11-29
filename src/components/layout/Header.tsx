@@ -84,7 +84,7 @@ export async function Header({ locale = 'en' }: { locale?: Locale } = {}) {
         <nav aria-label={s.mainNav} className="hidden items-center justify-self-center gap-8 lg:flex">
           <TopLink href={L("/")}>{s.home}</TopLink>
           {site.aboutLinks.length > 0 ? (
-            <NavGroup href={L("/about-us")} label={s.about}>
+            <NavGroup href={L("/about-us")} label={s.about} toggleLabel={s.showPages(s.about)}>
               <ul className="flex w-64 flex-col border border-line bg-surface p-2 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.35)]">
                 <li>
                   <Link
@@ -110,7 +110,7 @@ export async function Header({ locale = 'en' }: { locale?: Locale } = {}) {
             <TopLink href={L("/about-us")}>{s.about}</TopLink>
           )}
 
-          <NavGroup href={L("/services")} label={s.services} wide>
+          <NavGroup href={L("/services")} label={s.services} toggleLabel={s.showPages(s.services)} wide>
               <div className="columns-2 gap-x-12 border border-line bg-surface card-p shadow-[0_20px_50px_-24px_rgba(0,0,0,0.35)] xl:columns-3">
                 {areas.map((area) => (
                   <div key={area.slug} className="mb-9 break-inside-avoid last:mb-0">
@@ -142,7 +142,7 @@ export async function Header({ locale = 'en' }: { locale?: Locale } = {}) {
             under Legal Insights. Achievements is kept out of the article
             index (HIDDEN_FROM_INDEX), so this is the way in.
           */}
-          <NavGroup href={L("/legal-insights")} label={s.insights}>
+          <NavGroup href={L("/legal-insights")} label={s.insights} toggleLabel={s.showPages(s.insights)}>
             <ul className="flex w-64 flex-col border border-line bg-surface p-2 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.35)]">
               {[
                 { path: "/legal-insights", label: s.insightsList.articles },

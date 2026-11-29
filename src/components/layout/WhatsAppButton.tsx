@@ -1,10 +1,16 @@
 import type { Locale } from '@/lib/locale';
 import { t } from '@/lib/ui';
-import { WHATSAPP_URL, WHATSAPP_REL } from '@/lib/contact';
+import { PHONE, TEL_HREF, WHATSAPP_URL, WHATSAPP_REL } from '@/lib/contact';
 import { WhatsAppGlyph } from '@/components/icons/WhatsAppGlyph';
+import { PhoneGlyph } from '@/components/icons/PhoneGlyph';
 
 /**
- * Floating WhatsApp button.
+ * Floating contact buttons: Call above WhatsApp, as WordPress's Chaty widget
+ * had them. The tel: link is one of the Google Ads conversions (GTM fires on
+ * any link containing "tel:"), so a call from here counts.
+ *
+ * On the landing pages' phones the sticky action bar already has Call, so the
+ * round Call button hides there (globals.css, [data-call-fab]).
  *
  * COLOUR
  * WhatsApp brand green, white glyph — the official lockup. This is the one
@@ -34,24 +40,43 @@ export function WhatsAppButton({ locale = 'en' }: { locale?: Locale }) {
   const s = t(locale);
 
   return (
-    <a
+    <div
       data-whatsapp-fab
-      href={WHATSAPP_URL(s.whatsappPrefill)}
-      target="_blank"
-      rel={WHATSAPP_REL}
-      aria-label={s.whatsappLabel}
-      title={s.whatsappLabel}
-      className="
-        group fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] end-5 z-40
-        flex h-14 w-14 items-center justify-center rounded-full
-        bg-whatsapp text-white shadow-lg shadow-black/25
-        transition-[background-color,transform] duration-200
-        hover:bg-whatsapp-dark hover:scale-105
-        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink
-        motion-reduce:transition-none motion-reduce:hover:scale-100
-      "
+      className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] end-5 z-40 flex flex-col items-center gap-3"
     >
-      <WhatsAppGlyph className="h-7 w-7" />
-    </a>
+      <a
+        data-call-fab
+        href={TEL_HREF}
+        aria-label={s.landing.callAria(PHONE.DISPLAY)}
+        title={s.landing.callAria(PHONE.DISPLAY)}
+        className="
+          flex h-12 w-12 items-center justify-center rounded-full
+          bg-ink text-white shadow-lg shadow-black/25
+          transition-[background-color,transform] duration-200
+          hover:bg-ink-2 hover:scale-105
+          focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink
+          motion-reduce:transition-none motion-reduce:hover:scale-100
+        "
+      >
+        <PhoneGlyph className="h-6 w-6" />
+      </a>
+      <a
+        href={WHATSAPP_URL(s.whatsappPrefill)}
+        target="_blank"
+        rel={WHATSAPP_REL}
+        aria-label={s.whatsappLabel}
+        title={s.whatsappLabel}
+        className="
+          group flex h-14 w-14 items-center justify-center rounded-full
+          bg-whatsapp text-white shadow-lg shadow-black/25
+          transition-[background-color,transform] duration-200
+          hover:bg-whatsapp-dark hover:scale-105
+          focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink
+          motion-reduce:transition-none motion-reduce:hover:scale-100
+        "
+      >
+        <WhatsAppGlyph className="h-7 w-7" />
+      </a>
+    </div>
   );
 }

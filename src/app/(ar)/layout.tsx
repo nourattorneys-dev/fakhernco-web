@@ -3,6 +3,7 @@ import { Sarabun, Roboto_Condensed, IBM_Plex_Sans_Arabic } from 'next/font/googl
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
+import { AskQuestion } from '@/components/layout/AskQuestion';
 import { GoogleTag } from '@/components/analytics/GoogleTag';
 import { GoogleTagManager, GoogleTagManagerNoScript } from '@/components/analytics/GoogleTagManager';
 import { JsonLd } from '@/components/JsonLd';
@@ -91,6 +92,7 @@ export default function ArabicRootLayout({ children }: { children: React.ReactNo
         {/* Last in the DOM: it is supplementary, so it should not sit between
             the main content and the footer for a screen-reader user. */}
         <WhatsAppButton locale="ar" />
+        <AskQuestion locale="ar" />
         <GoogleTag />
         <GoogleTagManager />
       </body>
