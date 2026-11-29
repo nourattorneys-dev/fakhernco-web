@@ -84,6 +84,9 @@ export const UI = {
     breadcrumb: 'Breadcrumb',
     mainNav: 'Main',
     sections: 'Sections',
+    menuOpen: 'Menu',
+    menuClose: 'Close menu',
+    showPages: (section: string) => `${section}: show pages`,
 
     // Contact form
     formHeading: 'Enquiry form',
@@ -278,6 +281,9 @@ export const UI = {
     breadcrumb: 'مسار التنقل',
     mainNav: 'التنقل الرئيسي',
     sections: 'الأقسام',
+    menuOpen: 'القائمة',
+    menuClose: 'إغلاق القائمة',
+    showPages: (section: string) => `${section}: عرض الصفحات`,
 
     // Contact form
     formHeading: 'نموذج التواصل',
@@ -468,6 +474,9 @@ export const UI = {
     breadcrumb: 'Navigationspfad',
     mainNav: 'Hauptnavigation',
     sections: 'Abschnitte',
+    menuOpen: 'Menü',
+    menuClose: 'Menü schließen',
+    showPages: (section: string) => `${section}: Seiten anzeigen`,
 
     // Contact form
     formHeading: 'Anfrageformular',

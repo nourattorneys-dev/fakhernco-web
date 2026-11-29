@@ -12,6 +12,7 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { PHONE, WHATSAPP_URL, WHATSAPP_REL } from '@/lib/contact';
 import { WhatsAppGlyph } from '@/components/icons/WhatsAppGlyph';
 import { NavGroup } from './NavGroup';
+import { MobileMenu, type MobileMenuGroup } from './MobileMenu';
 
 
 
@@ -33,6 +34,36 @@ export async function Header({ locale = 'en' }: { locale?: Locale } = {}) {
   ]);
   const s = t(locale);
   const L = (path: string) => href(locale, path, navPaths);
+
+  // The same sections as the desktop nav, for the phone menu.
+  const mobileGroups: MobileMenuGroup[] = [
+    { label: s.home, href: L('/') },
+    {
+      label: s.about,
+      href: L('/about-us'),
+      toggleLabel: s.showPages(s.about),
+      children: site.aboutLinks.map((item) => ({ label: item.title, href: L(`/${item.slug}`) })),
+    },
+    {
+      label: s.services,
+      href: L('/services'),
+      toggleLabel: s.showPages(s.services),
+      children: [
+        { label: s.allServices, href: L('/services') },
+        ...areas.map((area) => ({ label: area.title, href: L(`/${area.slug}`) })),
+      ],
+    },
+    {
+      label: s.insights,
+      href: L('/legal-insights'),
+      toggleLabel: s.showPages(s.insights),
+      children: [
+        { label: s.insightsList.articles, href: L('/legal-insights') },
+        { label: s.insightsList.achievements, href: L('/legal-insights/achievements') },
+      ],
+    },
+    { label: s.contact, href: L('/contact-us') },
+  ];
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-surface/95 backdrop-blur-sm">
@@ -180,12 +211,6 @@ export async function Header({ locale = 'en' }: { locale?: Locale } = {}) {
             <span dir="ltr">{PHONE.COMPACT}</span>
           </a>
 
-          <Link
-            href={L('/contact-us')}
-            className="font-display text-sm font-700 text-ink sm:hidden"
-          >
-            {s.contact}
-          </Link>
 
           {/*
             Last in the cluster, so in English it sits at the far right of the
@@ -198,30 +223,21 @@ export async function Header({ locale = 'en' }: { locale?: Locale } = {}) {
             physical side in both languages.
           */}
           <LanguageSwitcher translated={translated} />
+
+          <MobileMenu
+            groups={mobileGroups}
+            openLabel={s.menuOpen}
+            closeLabel={s.menuClose}
+            whatsapp={{
+              href: WHATSAPP_URL(s.whatsappPrefill),
+              rel: WHATSAPP_REL,
+              label: s.whatsappLabel,
+              number: PHONE.DISPLAY,
+            }}
+          />
         </div>
       </div>
 
-      {/*
-        Mobile navigation: the same five entries the desktop nav has.
-
-        It used to also list the five practice areas, with their titles cut at
-        the ampersand — which turned "Personal & Criminal Legal Services" into
-        "Personal" and "Contracts & Legal Document Drafting" into "Contracts".
-        A row reading About Us / Services / Litigation / Personal / Contracts /
-        Company Formation / Private Notary / Legal Insights is not a menu, it
-        is a list of fragments, and it duplicated what Services already leads
-        to.
-      */}
-      <nav
-        aria-label={s.sections}
-        className="flex gap-6 overflow-x-auto border-t border-line-soft px-5 py-3 text-[0.875rem] whitespace-nowrap lg:hidden"
-      >
-        <Link href={L('/')}>{s.home}</Link>
-        <Link href={L('/about-us')}>{s.about}</Link>
-        <Link href={L('/services')} className="font-600">{s.services}</Link>
-        <Link href={L('/legal-insights')}>{s.insights}</Link>
-        <Link href={L('/contact-us')}>{s.contact}</Link>
-      </nav>
     </header>
   );
 }
