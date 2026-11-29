@@ -3,6 +3,9 @@ import { getTeamMembers } from '@/lib/content';
 import type { Locale } from '@/lib/locale';
 import { t } from '@/lib/ui';
 
+/** Name, role — with the comma of the page's own script. */
+const LIST_SEP: Record<Locale, string> = { en: ', ', ar: '، ', de: ', ' };
+
 /** The page that carries the team grid. */
 export const TEAM_PAGE_SLUG = 'meet-your-advocates';
 
@@ -37,7 +40,7 @@ export async function TeamSection({ locale }: { locale: Locale }) {
               {m.photo && (
                 <Image
                   src={m.photo.src}
-                  alt={m.photo.alt || m.name}
+                  alt={m.role ? `${m.name}${LIST_SEP[locale]}${m.role}` : m.name}
                   width={m.photo.width}
                   height={m.photo.height}
                   sizes="(max-width: 640px) 100vw, 320px"

@@ -3,6 +3,7 @@ import Image from 'next/image';
 import type { Block } from '@/lib/content';
 import type { Locale } from '@/lib/locale';
 import { t } from '@/lib/ui';
+import { altIn } from '@/lib/media-alt';
 
 /**
  * Compose the migrated homepage copy into the sections the original had.
@@ -22,7 +23,7 @@ import { t } from '@/lib/ui';
  */
 
 type Group = { heading: string; body: Block[] };
-type Img = { src: string; alt: string };
+type Img = { src: string; alt: string; name?: string };
 
 const paragraphs = (g: Group) => g.body.filter((b) => b.type === 'paragraph');
 const buttons = (g: Group) =>
@@ -213,9 +214,10 @@ export function HomeSections({
       case 'cta':
         return <CtaBand key={`cta-${p.i}`} groups={p.run} />;
       case 'editorial': {
-        const image = withImages.has(p.i) ? images[imageIndex] : null;
+        const source = withImages.has(p.i) ? images[imageIndex] : null;
+        const image = source ? { ...source, alt: altIn(source, locale) } : null;
         const flip = imageIndex % 2 === 1;
-        if (image) imageIndex += 1;
+        if (source) imageIndex += 1;
         return <Editorial key={`sec-${p.i}`} group={p.group} alt={p.alt} image={image} flip={flip} />;
       }
     }

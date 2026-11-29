@@ -99,6 +99,13 @@ rather than shown broken. The `LEGACY_IMAGES` stand-in table is gone: in Nov
 `fakhernco-cms/scripts/attach-legacy-images.mjs`, matched by filename.
 `scripts/relink-legacy-images.mjs` is superseded for that database.
 
+**Alt text for shared photos is per locale.** Strapi's media library has one
+English `alternativeText` per file. Image blocks carry their own per-locale
+`alt`. Photos attached directly to the homepage, landing pages or the logo
+get Arabic and German from `src/lib/media-alt.ts`, keyed by file name; a file
+missing there renders `alt=""` on ar/de, never English. Team photos use the
+member's own localised name and role.
+
 **`tidyBlocks()` in `src/lib/content.ts` is a content shim.** The
 /about-us timeline stores each year as its own bare paragraph before the
 section heading — "2008", then "The Foundation of Expertise" — which reads as

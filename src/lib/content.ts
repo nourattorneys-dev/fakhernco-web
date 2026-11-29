@@ -25,6 +25,7 @@ import {
   pathIn,
   type Locale,
 } from './locale';
+import { altIn } from './media-alt';
 
 // ------------------------------------------------------------------- types
 
@@ -65,7 +66,7 @@ export type Doc = {
   image?: MediaImage | null;
 };
 
-export type MediaImage = { src: string; alt: string; width: number; height: number };
+export type MediaImage = { src: string; alt: string; width: number; height: number; name?: string };
 
 /** A Strapi media object as a renderable image, or null. */
 function mediaImage(f: any, fallbackAlt = ''): MediaImage | null {
@@ -74,6 +75,7 @@ function mediaImage(f: any, fallbackAlt = ''): MediaImage | null {
   return {
     src,
     alt: f?.alternativeText || fallbackAlt,
+    name: f?.name ?? undefined,
     width: f?.width ?? 1200,
     height: f?.height ?? 630,
   };
@@ -472,8 +474,8 @@ export type Homepage = {
   heroEyebrow: string | null;
   heroTitle: string | null;
   heroText: string | null;
-  heroImage: { src: string; alt: string } | null;
-  sectionImages: { src: string; alt: string }[];
+  heroImage: { src: string; alt: string; name?: string } | null;
+  sectionImages: { src: string; alt: string; name?: string }[];
 };
 
 export type SiteSettings = {
@@ -522,13 +524,13 @@ export async function getHomepage(locale = 'en'): Promise<Homepage | null> {
     heroEyebrow: d.heroEyebrow ?? null,
     heroTitle: d.heroTitle ?? null,
     heroText: d.heroText ?? null,
-    heroImage: src ? { src, alt: d.heroImage?.alternativeText ?? '' } : null,
+    heroImage: src ? { src, alt: d.heroImage?.alternativeText ?? '', name: d.heroImage?.name } : null,
     sectionImages: ((d.sectionImages ?? []) as any[])
       .map((f) => {
         const url = mediaUrl(f?.url);
-        return url ? { src: url, alt: f?.alternativeText ?? '' } : null;
+        return url ? { src: url, alt: f?.alternativeText ?? '', name: f?.name } : null;
       })
-      .filter(Boolean) as { src: string; alt: string }[],
+      .filter(Boolean) as { src: string; alt: string; name?: string }[],
   };
 }
 
@@ -545,7 +547,8 @@ export async function getSiteSettings(locale = 'en'): Promise<SiteSettings> {
     logo: src
       ? {
           src,
-          alt: d.logo?.alternativeText || d.siteName || 'Fakher & Co',
+          // The file's alt is English; altIn gives the page's own language.
+          alt: altIn({ alt: d.logo?.alternativeText ?? '', name: d.logo?.name }, locale as Locale) || d.siteName || 'Fakher & Co',
           width: d.logo?.width ?? 640,
           height: d.logo?.height ?? 171,
         }
@@ -843,7 +846,7 @@ export type Landing = {
   h1: string;
   subhead: string;
   description: string;
-  heroImage: { src: string; alt: string } | null;
+  heroImage: { src: string; alt: string; name?: string } | null;
   blocks: Block[];
 };
 
@@ -865,7 +868,7 @@ function toLanding(raw: Record<string, any>): Landing {
     h1: String(raw.h1 ?? raw.title ?? raw.slug),
     subhead: String(raw.subhead ?? ''),
     description: String(raw.seo?.metaDescription ?? ''),
-    heroImage: src ? { src, alt: raw.heroImage?.alternativeText ?? '' } : null,
+    heroImage: src ? { src, alt: raw.heroImage?.alternativeText ?? '', name: raw.heroImage?.name } : null,
     blocks: tidyBlocks(((raw.blocks ?? []) as StrapiComponent[]).map(toBlock).filter(Boolean) as Block[]),
   };
 }

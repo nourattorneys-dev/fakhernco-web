@@ -7,6 +7,7 @@ import { WhatsAppGlyph } from '@/components/icons/WhatsAppGlyph';
 import { StickyActionBar } from '@/components/layout/StickyActionBar';
 import { t } from '@/lib/ui';
 import { pathIn, type Locale } from '@/lib/locale';
+import { altIn } from '@/lib/media-alt';
 
 /**
  * A campaign landing page, in either language.
@@ -183,7 +184,7 @@ export function LandingArticle({
         {photo && (
           <Image
             src={photo.src}
-            alt={photo.alt}
+            alt={altIn(photo, locale)}
             fill
             priority
             sizes="100vw"

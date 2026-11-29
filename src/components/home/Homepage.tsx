@@ -4,6 +4,7 @@ import { getHomepage, getPage, getPracticeAreas, getPosts, getNavPaths } from '@
 import { HomeSections } from '@/components/home/HomeSections';
 import { LOCALE_DATE, type Locale } from '@/lib/locale';
 import { t, href } from '@/lib/ui';
+import { altIn } from '@/lib/media-alt';
 
 /**
  * The homepage, in either locale.
@@ -74,7 +75,7 @@ export async function Homepage({ locale = 'en' }: { locale?: Locale }) {
         {hero?.heroImage && (
           <Image
             src={hero.heroImage.src}
-            alt={hero.heroImage.alt}
+            alt={altIn(hero.heroImage, locale)}
             fill
             priority
             sizes="100vw"
