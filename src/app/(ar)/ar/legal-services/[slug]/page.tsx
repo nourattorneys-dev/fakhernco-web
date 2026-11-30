@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getAllLandings, getLanding, getLandingSlugs, getPracticeAreas } from '@/lib/content';
 import { LandingArticle } from '@/components/landing/LandingArticle';
+import { pageTitle } from '@/lib/locale';
 
 /**
  * Arabic campaign pages.
@@ -28,7 +29,7 @@ export async function generateMetadata({
   if (!page) return {};
 
   return {
-    title: page.h1,
+    title: pageTitle(page.h1, 'ar'),
     description: page.description,
     // noindex for the same reason as the English page, and no hreflang pair:
     // an alternates cluster asks Google to treat the two as one indexable

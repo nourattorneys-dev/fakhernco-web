@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getAllLandings, getLanding, getLandingSlugs, getPracticeAreas } from '@/lib/content';
 import { LandingArticle } from '@/components/landing/LandingArticle';
+import { pageTitle } from '@/lib/locale';
 
 export const revalidate = 300;
 
@@ -21,7 +22,7 @@ export async function generateMetadata({
   return {
     // The layout's title template appends ' — Fakher & Co', so the brand
     // must NOT be repeated here — it rendered twice in the tab title.
-    title: page.h1,
+    title: pageTitle(page.h1, 'en'),
     description: page.description,
     /*
       noindex, and this is the point of the whole route.

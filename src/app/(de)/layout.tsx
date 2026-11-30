@@ -9,7 +9,7 @@ import { GoogleTagManager, GoogleTagManagerNoScript } from '@/components/analyti
 import { JsonLd } from '@/components/JsonLd';
 import { UtilityBar } from '@/components/layout/UtilityBar';
 import { graph, organizationSchema, websiteSchema } from '@/lib/schema';
-import { LOCALE_DIR } from '@/lib/locale';
+import { LOCALE_DIR, TITLE_SUFFIX } from '@/lib/locale';
 import '../globals.css';
 import { DEFAULT_OG_IMAGE, SITE } from '@/lib/site';
 
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
     default: 'Fakher & Co — Juristische Expertise in den VAE',
-    template: '%s — Fakher & Co',
+    template: `%s${TITLE_SUFFIX.de}`,
   },
   description:
     'Spezialisten für Prozessführung in den VAE seit 2011. Streitbeilegung, Vertragsgestaltung, Unternehmensgründung und private Notardienste. Büros in Abu Dhabi, Ägypten und Indien.',

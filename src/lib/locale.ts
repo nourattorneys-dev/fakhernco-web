@@ -133,6 +133,35 @@ export const LOCALE_OG: Record<Locale, string> = {
 };
 
 /**
+ * The brand each root layout's title template appends: "%s — Fakher & Co".
+ * The layouts build their template from this, so pageTitle() cannot drift
+ * from what they actually add.
+ */
+export const TITLE_SUFFIX: Record<Locale, string> = {
+  en: ' — Fakher & Co',
+  ar: ' — فاخر ومشاركوه',
+  de: ' — Fakher & Co',
+};
+
+/**
+ * Longest <title> that keeps the brand. Site audits flag titles over 75
+ * characters (the Nov 2026 audit flagged 76 and up, never 75), and Google
+ * cuts a result title off near 60 anyway, so on a long title the brand was
+ * never visible: Google shows the site name above the result instead.
+ */
+export const TITLE_MAX = 75;
+
+/**
+ * A page's `title` for generateMetadata. Short titles go through the layout
+ * template and get the brand; a title the brand would push past TITLE_MAX goes
+ * out alone (`absolute`), its own words untouched. A title already longer than
+ * TITLE_MAX on its own is a content problem: shorten its SEO title in the CMS.
+ */
+export function pageTitle(title: string, locale: Locale): string | { absolute: string } {
+  return title.length + TITLE_SUFFIX[locale].length > TITLE_MAX ? { absolute: title } : title;
+}
+
+/**
  * schema.org `inLanguage` tags.
  *
  * A separate table from LOCALE_HREFLANG on purpose. Today Arabic is `ar` in

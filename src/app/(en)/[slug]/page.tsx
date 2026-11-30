@@ -9,7 +9,7 @@ import {
   getPracticeAreas,
   type Doc,
 } from '@/lib/content';
-import { alternatesFor, LOCALE_OG } from '@/lib/locale';
+import { alternatesFor, LOCALE_OG, pageTitle } from '@/lib/locale';
 import { BlockRenderer } from '@/components/blocks/BlockRenderer';
 import { JsonLd } from '@/components/JsonLd';
 import { articleSchema, breadcrumbSchema, faqSchema, graph, serviceSchema } from '@/lib/schema';
@@ -56,7 +56,7 @@ export async function generateMetadata({
 
   const description = describe(doc);
   return {
-    title: doc.seo?.metaTitle || doc.title,
+    title: pageTitle(doc.seo?.metaTitle || doc.title, 'en'),
     description,
     alternates: alternatesFor(`/${doc.slug}`, await localesFor(`/${doc.slug}`)),
     robots: doc.seo?.noIndex ? { index: false, follow: true } : undefined,

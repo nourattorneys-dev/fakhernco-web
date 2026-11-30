@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { describe, getAllSlugs, getDocument, localesFor } from '@/lib/content';
 import { DocumentArticle } from '@/components/DocumentArticle';
-import { alternatesFor } from '@/lib/locale';
+import { alternatesFor, pageTitle } from '@/lib/locale';
 import { DEFAULT_OG_IMAGE } from '@/lib/site';
 
 export const revalidate = 300;
@@ -46,7 +46,7 @@ export async function generateMetadata({
   const description = describe(doc);
 
   return {
-    title: doc.seo?.metaTitle || doc.title,
+    title: pageTitle(doc.seo?.metaTitle || doc.title, 'ar'),
     description,
     // Both directions, via the shared builder. This was a hand-written map —
     // it never imported alternatesFor, so a grep for that name missed it

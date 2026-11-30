@@ -11,6 +11,7 @@ import { UtilityBar } from '@/components/layout/UtilityBar';
 import { graph, organizationSchema, websiteSchema } from '@/lib/schema';
 import '../globals.css';
 import { DEFAULT_OG_IMAGE, SITE } from '@/lib/site';
+import { TITLE_SUFFIX } from '@/lib/locale';
 
 /**
  * The brand faces, self-hosted.
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
     // Imported metaTitles already had "- Fakher & Co" stripped, so the
     // template appends the brand exactly once.
     default: 'Fakher & Co — Expert Legal Services in the UAE',
-    template: '%s — Fakher & Co',
+    template: `%s${TITLE_SUFFIX.en}`,
   },
   description:
     'Trusted litigation specialists in the UAE since 2011. Dispute resolution, contract drafting, company formation and private notary services. Offices in Abu Dhabi, Egypt and India.',

@@ -11,6 +11,7 @@ import { UtilityBar } from '@/components/layout/UtilityBar';
 import { graph, organizationSchema, websiteSchema } from '@/lib/schema';
 import '../globals.css';
 import { DEFAULT_OG_IMAGE, SITE } from '@/lib/site';
+import { TITLE_SUFFIX } from '@/lib/locale';
 
 /**
  * The brand faces, self-hosted.
@@ -57,7 +58,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
     default: 'فاخر ومشاركوه — خدمات قانونية في الإمارات',
-    template: '%s — فاخر ومشاركوه',
+    template: `%s${TITLE_SUFFIX.ar}`,
   },
   description:
     'متخصصون في التقاضي في دولة الإمارات منذ 2011. تسوية النزاعات، صياغة العقود، تأسيس الشركات وخدمات كاتب العدل الخاص.',

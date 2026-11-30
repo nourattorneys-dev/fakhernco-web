@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { describe, getAllSlugs, getDocument, localesFor } from '@/lib/content';
 import { DocumentArticle } from '@/components/DocumentArticle';
-import { alternatesFor, LOCALE_OG } from '@/lib/locale';
+import { alternatesFor, LOCALE_OG, pageTitle } from '@/lib/locale';
 import { DEFAULT_OG_IMAGE } from '@/lib/site';
 
 export const revalidate = 300;
@@ -109,7 +109,7 @@ export async function generateMetadata({
   const description = describe(doc);
 
   return {
-    title: doc.seo?.metaTitle || doc.title,
+    title: pageTitle(doc.seo?.metaTitle || doc.title, 'de'),
     description,
     alternates: alternatesFor(`/de/${doc.slug}`, await localesFor(`/${doc.slug}`)),
     robots: doc.seo?.noIndex ? { index: false, follow: true } : undefined,
