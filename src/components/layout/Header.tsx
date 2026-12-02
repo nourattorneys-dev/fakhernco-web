@@ -288,7 +288,19 @@ function Wordmark({
           width={logo.width}
           height={logo.height}
           priority
-          className="h-11 w-auto"
+          /*
+            Sized by height; the width follows the file's own proportions.
+            The file is trimmed to the letters (2026-12-02): the first upload
+            had transparent bands above and below that took half its height,
+            so the visible logo was about 23px tall in a 44px slot.
+
+            40px on phones, where the logo's grid column is about 147px wide at
+            390px, 32px below 360px (at 320px a 40px logo pushed the page
+            sideways), and 44px from sm up. max-w-none, because Tailwind's
+            img { max-width: 100% } would squash the logo sideways on a narrow
+            phone rather than let its column grow.
+          */
+          className="h-8 w-auto max-w-none min-[360px]:h-10 sm:h-11"
         />
       ) : (
         <span className="flex flex-col gap-0.5">
