@@ -105,8 +105,11 @@ export const UI = {
     consent:
       'I consent to Fakher & Co storing this enquiry so they can respond to me. Submitting this form does not create a lawyer–client relationship.',
     thanksTitle: 'Thank you — your enquiry has been received.',
-    thanksBody:
-      'A member of our team will respond within one business day. We have sent a confirmation to your email address. If your matter is urgent, call',
+    thanksBody: 'A member of our team will respond within one business day.',
+    /** Shown only when the enquirer gave an email; the field is optional. */
+    thanksEmailSent: 'We have sent a confirmation to your email address.',
+    thanksUrgent: 'If your matter is urgent, call',
+    phoneInvalid: 'Please enter a valid phone number.',
     genericError: 'Something went wrong. Please try again.',
     contactLead:
       'Tell us about your matter and a member of our team will respond within one business day.',
@@ -304,8 +307,10 @@ export const UI = {
     consent:
       'أوافق على احتفاظ فاخر ومشاركوه بهذا الطلب للرد عليّ. إرسال هذا النموذج لا يُنشئ علاقة بين المحامي والموكل.',
     thanksTitle: 'شكراً لك — تم استلام طلبك.',
-    thanksBody:
-      'سيتواصل معك أحد أعضاء فريقنا خلال يوم عمل واحد. وقد أرسلنا تأكيداً إلى بريدك الإلكتروني. إذا كان الأمر عاجلاً، يُرجى الاتصال على',
+    thanksBody: 'سيتواصل معك أحد أعضاء فريقنا خلال يوم عمل واحد.',
+    thanksEmailSent: 'وقد أرسلنا تأكيداً إلى بريدك الإلكتروني.',
+    thanksUrgent: 'إذا كان الأمر عاجلاً، يُرجى الاتصال على',
+    phoneInvalid: 'يُرجى إدخال رقم هاتف صحيح.',
     genericError: 'حدث خطأ ما. يُرجى المحاولة مرة أخرى.',
     contactLead: 'أخبرنا بتفاصيل قضيتك وسيتواصل معك أحد أعضاء فريقنا خلال يوم عمل واحد.',
 
@@ -499,8 +504,10 @@ export const UI = {
     consent:
       'Ich stimme zu, dass Fakher & Co diese Anfrage speichert, um mir antworten zu können. Das Absenden dieses Formulars begründet kein Mandatsverhältnis.',
     thanksTitle: 'Vielen Dank — wir haben Ihre Anfrage erhalten.',
-    thanksBody:
-      'Ein Mitglied unseres Teams meldet sich innerhalb eines Werktages. Eine Bestätigung haben wir an Ihre E-Mail-Adresse gesendet. In dringenden Fällen erreichen Sie uns unter',
+    thanksBody: 'Ein Mitglied unseres Teams meldet sich innerhalb eines Werktages.',
+    thanksEmailSent: 'Eine Bestätigung haben wir an Ihre E-Mail-Adresse gesendet.',
+    thanksUrgent: 'In dringenden Fällen erreichen Sie uns unter',
+    phoneInvalid: 'Bitte geben Sie eine gültige Telefonnummer ein.',
     genericError: 'Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.',
     contactLead:
       'Schildern Sie uns Ihr Anliegen — ein Mitglied unseres Teams meldet sich innerhalb eines Werktages bei Ihnen.',

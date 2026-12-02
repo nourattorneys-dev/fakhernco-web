@@ -34,16 +34,40 @@ export function ContactForm({
   const c = compact ? COMPACT : ROOMY;
   const [state, setState] = useState<State>('idle');
   const [error, setError] = useState<string | null>(null);
+  /** Whether the enquirer gave an email, so the thanks only promises a confirmation then. */
+  const [emailed, setEmailed] = useState(false);
 
   const options = [...services, s.other];
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setState('sending');
-    setError(null);
 
     const form = new FormData(event.currentTarget);
     const payload = Object.fromEntries(form.entries());
+
+    /*
+      Phone is the required contact field and email is optional (since
+      2026-12-02): the team calls enquirers back. `required` stops an empty
+      field; this stops "123" or a name typed into it, with the message in the
+      visitor's own language. The CMS applies the same rule (submit.ts) and
+      would otherwise answer in English.
+
+      Arabic-Indic and Persian digits become 0-9 first: an Arabic keyboard can
+      type them, and the team needs a number it can dial.
+    */
+    const phone = String(payload.phone ?? '')
+      .trim()
+      .replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) & 0xf));
+    payload.phone = phone;
+    const digits = phone.replace(/\D/g, '').length;
+    if (!/^[+\d\s().\-\/]+$/.test(phone) || digits < 7 || digits > 20) {
+      setState('error');
+      setError(s.phoneInvalid);
+      return;
+    }
+
+    setState('sending');
+    setError(null);
 
     /*
       FormData serialises a ticked checkbox as the STRING "true" and omits an
@@ -102,6 +126,7 @@ export function ContactForm({
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ event: 'contact', source_page: window.location.pathname, language: locale });
 
+      setEmailed(String(payload.email ?? '').trim() !== '');
       setState('sent');
     } catch (err) {
       setState('error');
@@ -114,7 +139,8 @@ export function ContactForm({
       <div className="border border-ink card-p">
         <h2 className="text-card">{s.thanksTitle}</h2>
         <p className="mt-3 text-body">
-          {s.thanksBody}{' '}
+          {s.thanksBody} {emailed && `${s.thanksEmailSent} `}
+          {s.thanksUrgent}{' '}
           <a href={TEL_HREF} className="font-medium text-ink underline underline-offset-2" dir="ltr">
             {PHONE.DISPLAY}
           </a>
@@ -138,8 +164,9 @@ export function ContactForm({
 
       <div className={`grid sm:grid-cols-2 ${c.gap}`}>
         <Field c={c} label={s.fullName} name="name" required autoComplete="name" />
-        <Field c={c} label={s.email} name="email" type="email" required autoComplete="email" />
-        <Field c={c} label={s.phone} name="phone" type="tel" autoComplete="tel" />
+        {/* Phone first: it is required, email is optional. */}
+        <Field c={c} label={s.phone} name="phone" type="tel" required autoComplete="tel" />
+        <Field c={c} label={s.email} name="email" type="email" autoComplete="email" />
         {/*
           min-w-0 is load-bearing.
 
