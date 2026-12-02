@@ -195,7 +195,12 @@ export default function config(phase: string): NextConfig {
 
         Strapi hashes upload filenames, so a long TTL is safe: a replaced image
         arrives at a new URL. The corollary is that a file overwritten IN PLACE
-        at the same URL sticks for 31 days, and there is no purge.
+        at the same URL sticks for 31 days, and there is no purge. That is what
+        the admin's "Replace media" does here: it kept /uploads/fakher-co-logo.png
+        (2026-12-02), because scripts/site-images.mjs gave files hash-free names.
+        The logo is therefore versioned with ?v=updatedAt (getSiteSettings in
+        src/lib/content.ts); any other replaced image wants the same, or a new
+        upload instead of a replace.
       */
       minimumCacheTTL: 2678400, // 31 days
 

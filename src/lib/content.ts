@@ -558,7 +558,15 @@ export async function getSiteSettings(locale = 'en'): Promise<SiteSettings> {
     tagline: d.tagline ?? null,
     logo: src
       ? {
-          src,
+          /*
+            Versioned by the file's update time. "Replace media" in the admin
+            keeps the address (/uploads/fakher-co-logo.png) and Vercel caches
+            an optimised image for 31 days by address (next.config.ts
+            minimumCacheTTL), so a replaced logo would not show for a month.
+            With ?v= it shows within the 5-minute page refresh. Found when the
+            logo was trimmed on 2026-12-02.
+          */
+          src: d.logo?.updatedAt ? `${src}?v=${Date.parse(d.logo.updatedAt) || 0}` : src,
           // The file's alt is English; altIn gives the page's own language.
           alt: altIn({ alt: d.logo?.alternativeText ?? '', name: d.logo?.name }, locale as Locale) || d.siteName || 'Fakher & Co',
           width: d.logo?.width ?? 640,
