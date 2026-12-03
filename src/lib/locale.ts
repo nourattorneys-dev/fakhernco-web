@@ -152,13 +152,36 @@ export const TITLE_SUFFIX: Record<Locale, string> = {
 export const TITLE_MAX = 75;
 
 /**
- * A page's `title` for generateMetadata. Short titles go through the layout
- * template and get the brand; a title the brand would push past TITLE_MAX goes
- * out alone (`absolute`), its own words untouched. A title already longer than
- * TITLE_MAX on its own is a content problem: shorten its SEO title in the CMS.
+ * Shortest part before a colon that pageTitle() will use as a title on its own.
+ * "زيادة الإيجار في دبي" is 20; anything shorter is too thin to be the title.
  */
-export function pageTitle(title: string, locale: Locale): string | { absolute: string } {
-  return title.length + TITLE_SUFFIX[locale].length > TITLE_MAX ? { absolute: title } : title;
+const MIN_TITLE_HEAD = 20;
+
+/**
+ * A page's `title` for generateMetadata. Short titles go through the layout
+ * template and get the brand. When the brand would push a title past TITLE_MAX:
+ *
+ * - If the title is the page's H1 word for word (no separate SEO title in the
+ *   CMS) and reads "Topic: subtitle", the title becomes the topic plus the
+ *   brand. Sending the H1 out alone made it identical to the H1, which the
+ *   Dec 2026 audit flagged on the 35 pages the Nov 30 change had shortened.
+ *   The full wording stays in the H1 and og:title.
+ * - Otherwise it goes out alone (`absolute`), its own words untouched. If that
+ *   still equals the H1, or is longer than TITLE_MAX on its own, give the page
+ *   a shorter SEO title in the CMS.
+ */
+export function pageTitle(
+  title: string,
+  locale: Locale,
+  h1?: string,
+): string | { absolute: string } {
+  const room = TITLE_MAX - TITLE_SUFFIX[locale].length;
+  if (title.length <= room) return title;
+  if (title === h1) {
+    const cut = title.indexOf(': ');
+    if (cut >= MIN_TITLE_HEAD && cut <= room) return title.slice(0, cut).trim();
+  }
+  return { absolute: title };
 }
 
 /**

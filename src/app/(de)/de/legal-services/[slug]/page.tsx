@@ -33,7 +33,7 @@ export async function generateMetadata({
   if (!page) return {};
 
   return {
-    title: pageTitle(page.h1, 'de'),
+    title: pageTitle(page.h1, 'de', page.h1),
     description: page.description,
     // noindex for the same reason as the English page, and no hreflang pair:
     // an alternates cluster asks Google to treat the two as one indexable

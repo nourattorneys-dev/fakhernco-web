@@ -56,7 +56,7 @@ export async function generateMetadata({
 
   const description = describe(doc);
   return {
-    title: pageTitle(doc.seo?.metaTitle || doc.title, 'en'),
+    title: pageTitle(doc.seo?.metaTitle || doc.title, 'en', doc.title),
     description,
     alternates: alternatesFor(`/${doc.slug}`, await localesFor(`/${doc.slug}`)),
     robots: doc.seo?.noIndex ? { index: false, follow: true } : undefined,

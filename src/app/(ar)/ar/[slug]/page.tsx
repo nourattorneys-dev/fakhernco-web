@@ -46,7 +46,7 @@ export async function generateMetadata({
   const description = describe(doc);
 
   return {
-    title: pageTitle(doc.seo?.metaTitle || doc.title, 'ar'),
+    title: pageTitle(doc.seo?.metaTitle || doc.title, 'ar', doc.title),
     description,
     // Both directions, via the shared builder. This was a hand-written map —
     // it never imported alternatesFor, so a grep for that name missed it

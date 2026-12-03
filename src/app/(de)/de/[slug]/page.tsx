@@ -109,7 +109,7 @@ export async function generateMetadata({
   const description = describe(doc);
 
   return {
-    title: pageTitle(doc.seo?.metaTitle || doc.title, 'de'),
+    title: pageTitle(doc.seo?.metaTitle || doc.title, 'de', doc.title),
     description,
     alternates: alternatesFor(`/de/${doc.slug}`, await localesFor(`/${doc.slug}`)),
     robots: doc.seo?.noIndex ? { index: false, follow: true } : undefined,
