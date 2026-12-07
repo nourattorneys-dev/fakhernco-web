@@ -121,9 +121,17 @@ export async function TeamProfile({ slug, locale }: { slug: string; locale: Loca
         </aside>
 
         <div>
+          {/*
+            Justified, on every screen size, at the firm's request
+            (2026-12-07): the ragged right edge read as untidy. Hyphenation
+            comes with it below lg, because on a phone's narrow column
+            justified text without it opens wide gaps between words; the
+            desktop column is wide enough not to need it. The last line of
+            each paragraph stays aligned to the start, as usual.
+          */}
           <div className="flex flex-col gap-5">
             {m.bio.map((p, i) => (
-              <p key={i} className="prose-body text-[1.0625rem] leading-relaxed">
+              <p key={i} className="prose-body hyphens-auto text-justify text-[1.0625rem] leading-relaxed lg:hyphens-manual">
                 {p}
               </p>
             ))}
