@@ -1,17 +1,18 @@
 import type { MetadataRoute } from 'next';
-import { getAllSlugs, getCategories } from '@/lib/content';
+import { getAllSlugs, getCategories, getTeamProfileSlugs, teamProfilePath } from '@/lib/content';
 import { SITE } from '@/lib/site';
 import { DEFAULT_LOCALE, LOCALES, pathIn } from '@/lib/locale';
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [pages, posts, caseStudies, areas, categories] = await Promise.all([
+  const [pages, posts, caseStudies, areas, categories, team] = await Promise.all([
     getAllSlugs('pages'),
     getAllSlugs('posts'),
     getAllSlugs('case-studies'),
     getAllSlugs('practice-areas'),
     getCategories(),
+    getTeamProfileSlugs(),
   ]);
 
   /*
@@ -33,7 +34,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       // Articles, their hub and archives — Arabic since November 2026.
       const localePosts = await getAllSlugs('posts', locale);
       const localeCategories = localePosts.length ? await getCategories(locale) : [];
-      return { locale, pages: localePages, areas: localeAreas, posts: localePosts, categories: localeCategories };
+      // Team profiles: only members with a bio in this locale have a page.
+      const localeTeam = await getTeamProfileSlugs(locale);
+      return {
+        locale,
+        pages: localePages,
+        areas: localeAreas,
+        posts: localePosts,
+        categories: localeCategories,
+        team: localeTeam,
+      };
     }),
   );
 
@@ -58,6 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((s) => s !== 'home' && s !== 'legal-insights')
       .map((s) => entry(`/${s}`, 0.7)),
     ...caseStudies.map((s) => entry(`/${s}`, 0.6)),
+    ...team.map((s) => entry(teamProfilePath(s), 0.5)),
     ...posts.map((s) => entry(`/${s}`, 0.5)),
     /*
       Each translated locale's homepage, listed only once it genuinely exists.
@@ -70,7 +81,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       pages for a while, and this is what keeps it out of the sitemap until it
       has something to list.
     */
-    ...translated.flatMap(({ locale, pages: localePages, areas: localeAreas, posts: localePosts, categories: localeCategories }) => [
+    ...translated.flatMap(({ locale, pages: localePages, areas: localeAreas, posts: localePosts, categories: localeCategories, team: localeTeam }) => [
       ...(localePages.includes('home') ? [entry(pathIn('/', locale), 0.9)] : []),
       ...[...new Set([...localeAreas, ...localePages])]
         .filter((slug) => slug !== 'home' && !(localePosts.length && slug === 'legal-insights'))
@@ -78,6 +89,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...(localePosts.length ? [entry(pathIn('/legal-insights', locale), 0.8)] : []),
       ...localeCategories.map((c) => entry(pathIn(`/legal-insights/${c.slug}`, locale), 0.6)),
       ...localePosts.map((slug) => entry(pathIn(`/${slug}`, locale), 0.5)),
+      ...localeTeam.map((slug) => entry(pathIn(teamProfilePath(slug), locale), 0.5)),
     ]),
   ];
 }

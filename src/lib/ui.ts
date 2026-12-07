@@ -119,7 +119,14 @@ export const UI = {
     allArticles: (n: number) => `All ${n} articles`,
 
     /** The team grid on /meet-your-advocates. */
-    team: { eyebrow: 'Our Team', heading: 'Meet the Team' },
+    team: {
+      eyebrow: 'Our Team',
+      heading: 'Meet the Team',
+      /** The team page's own title, for the breadcrumb on a profile page. */
+      teamPage: 'Meet Your Advocates',
+      languages: 'Languages',
+      backToTeam: 'Back to the team',
+    },
 
     /** The Legal Insights hub, its pages and category archives. */
     insightsList: {
@@ -319,7 +326,14 @@ export const UI = {
     allArticles: (n: number) => `جميع المقالات (${n})`,
 
     // The firm's own wording from the WordPress team page.
-    team: { eyebrow: 'فريقنا', heading: 'تعرّفوا على فريقنا' },
+    team: {
+      eyebrow: 'فريقنا',
+      heading: 'تعرّفوا على فريقنا',
+      // The Arabic team page's own CMS title.
+      teamPage: 'تعرّف على فريقكم القانوني',
+      languages: 'اللغات',
+      backToTeam: 'العودة إلى الفريق',
+    },
 
     /*
       Counts are written as "label: n" rather than "n articles": Arabic
@@ -516,7 +530,14 @@ export const UI = {
     insightsHeading: 'Orientierung im Recht der VAE',
     allArticles: (n: number) => `Alle ${n} Beiträge`,
 
-    team: { eyebrow: 'Unser Team', heading: 'Lernen Sie unser Team kennen' },
+    team: {
+      eyebrow: 'Unser Team',
+      heading: 'Lernen Sie unser Team kennen',
+      // The German team page's own CMS title.
+      teamPage: 'Lernen Sie Ihre Anwälte kennen',
+      languages: 'Sprachen',
+      backToTeam: 'Zurück zum Team',
+    },
 
     /*
       German has no articles of its own; these label the header links, which

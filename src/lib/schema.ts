@@ -169,7 +169,7 @@ const localePath = (slug: string, locale: Locale) => pathIn(`/${slug}`, locale);
 
 const langTag = (locale: Locale) => LOCALE_LANG_TAG[locale];
 
-const SITE_NAME: Record<Locale, string> = {
+export const SITE_NAME: Record<Locale, string> = {
   en: 'Fakher & Co',
   ar: 'فاخر ومشاركوه',
   /*
@@ -207,6 +207,38 @@ export function serviceSchema(doc: Doc, description: string, locale: Locale = 'e
     areaServed: { '@type': 'Country', name: 'United Arab Emirates' },
     serviceType: doc.practiceArea?.title ?? 'Legal service',
     inLanguage: langTag(locale),
+  };
+}
+
+/**
+ * A team member's page: a ProfilePage whose main entity is the Person, who
+ * works for the one Organization node (referenced by @id, not repeated).
+ *
+ * The @ids are per locale, like every other node here: the Arabic page names
+ * the person in Arabic, and sharing an @id across locales would publish two
+ * conflicting definitions of one entity.
+ */
+export function profilePageSchema(
+  member: { name: string; role: string | null; photo: { src: string } | null },
+  description: string,
+  path: string,
+  locale: Locale,
+) {
+  const url = `${SITE}${path}`;
+  return {
+    '@type': 'ProfilePage',
+    '@id': `${url}#profile`,
+    url,
+    inLanguage: langTag(locale),
+    mainEntity: {
+      '@type': 'Person',
+      '@id': `${url}#person`,
+      name: member.name,
+      jobTitle: member.role ?? undefined,
+      description,
+      image: member.photo?.src,
+      worksFor: { '@id': ORG_ID },
+    },
   };
 }
 

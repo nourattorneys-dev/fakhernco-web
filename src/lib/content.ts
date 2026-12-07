@@ -580,7 +580,34 @@ export async function getSiteSettings(locale = 'en'): Promise<SiteSettings> {
 
 export type CategorySummary = { name: string; slug: string; count: number };
 
-export type TeamMember = { name: string; slug: string; role: string | null; photo: MediaImage | null };
+export type TeamMember = {
+  name: string;
+  slug: string;
+  role: string | null;
+  photo: MediaImage | null;
+  /** True when the member has a bio in this locale, and so a profile page. */
+  hasProfile: boolean;
+};
+
+export type TeamProfile = TeamMember & {
+  /** The bio as paragraphs: the CMS field separates them with a blank line. */
+  bio: string[];
+  languages: string | null;
+};
+
+/**
+ * Profile pages live under the team page: /meet-your-advocates/<slug>.
+ * Slugs are the same in every locale, like the rest of the site.
+ */
+export const teamProfilePath = (slug: string) => `/meet-your-advocates/${slug}`;
+
+const bioParagraphs = (bio: unknown): string[] =>
+  typeof bio === 'string'
+    ? bio
+        .split(/\n\s*\n/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+    : [];
 
 /** The firm's consultants, for the team grid, in display order. */
 export async function getTeamMembers(locale = 'en'): Promise<TeamMember[]> {
@@ -589,6 +616,7 @@ export async function getTeamMembers(locale = 'en'): Promise<TeamMember[]> {
     'fields[0]': 'name',
     'fields[1]': 'slug',
     'fields[2]': 'role',
+    'fields[3]': 'bio',
     'sort[0]': 'order:asc',
     'populate[photo]': 'true',
   });
@@ -597,7 +625,44 @@ export async function getTeamMembers(locale = 'en'): Promise<TeamMember[]> {
     slug: r.slug,
     role: r.role ?? null,
     photo: mediaImage(r.photo, r.name),
+    hasProfile: bioParagraphs(r.bio).length > 0,
   }));
+}
+
+/**
+ * One member's profile, or null if they have none in this locale.
+ *
+ * A member without a bio gets no page: a photo and a job title alone is a thin
+ * page, and the grid already shows both.
+ */
+export async function getTeamProfile(slug: string, locale = 'en'): Promise<TeamProfile | null> {
+  const res = await strapiFetch<{ data: Record<string, any>[] }>('team-members', {
+    'filters[slug][$eq]': slug,
+    'fields[0]': 'name',
+    'fields[1]': 'slug',
+    'fields[2]': 'role',
+    'fields[3]': 'bio',
+    'fields[4]': 'languages',
+    'populate[photo]': 'true',
+    locale,
+  });
+  const r = res.data?.[0];
+  const bio = bioParagraphs(r?.bio);
+  if (!r || !bio.length) return null;
+  return {
+    name: r.name,
+    slug: r.slug,
+    role: r.role ?? null,
+    photo: mediaImage(r.photo, r.name),
+    hasProfile: true,
+    bio,
+    languages: r.languages?.trim() || null,
+  };
+}
+
+/** Slugs of the members who have a profile page in this locale. */
+export async function getTeamProfileSlugs(locale = 'en'): Promise<string[]> {
+  return (await getTeamMembers(locale)).filter((m) => m.hasProfile).map((m) => m.slug);
 }
 
 export async function getCaseStudies(locale = 'en'): Promise<Summary[]> {
@@ -709,12 +774,18 @@ async function fetchTranslatedPaths(locale: Locale): Promise<string[]> {
     See STRUCTURE_REVALIDATE for what this trades away.
   */
   const opts = { revalidate: STRUCTURE_REVALIDATE };
-  const [pages, posts, areas, caseStudies, landings] = await Promise.all([
+  const [pages, posts, areas, caseStudies, landings, team] = await Promise.all([
     strapiFetchAll<{ slug: string }>('pages', { 'fields[0]': 'slug', locale }, 100, opts),
     strapiFetchAll<{ slug: string }>('posts', { 'fields[0]': 'slug', locale }, 100, opts),
     strapiFetchAll<{ slug: string }>('practice-areas', { 'fields[0]': 'slug', locale }, 100, opts),
     strapiFetchAll<{ slug: string }>('case-studies', { 'fields[0]': 'slug', locale }, 100, opts),
     strapiFetchAll<{ slug: string }>('landing-pages', { 'fields[0]': 'slug', locale }, 100, opts),
+    strapiFetchAll<{ slug: string; bio?: string | null }>(
+      'team-members',
+      { 'fields[0]': 'slug', 'fields[1]': 'bio', locale },
+      100,
+      opts,
+    ),
   ]);
   const slugs = [...pages, ...posts, ...areas, ...caseStudies]
     .map((r) => r.slug)
@@ -770,6 +841,14 @@ async function fetchTranslatedPaths(locale: Locale): Promise<string[]> {
       ...landingSlugs.map((s) => pathIn(`/legal-services/${s}`, locale)),
     );
   }
+
+  // Team profiles, under the team page. Only members with a bio in this
+  // locale have a page, so only they are offered to the switcher.
+  paths.push(
+    ...team
+      .filter((m) => m.slug && bioParagraphs(m.bio).length > 0)
+      .map((m) => pathIn(teamProfilePath(m.slug), locale)),
+  );
   return assertHomepageTranslated(locale, paths);
 }
 

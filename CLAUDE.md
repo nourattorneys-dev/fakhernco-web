@@ -181,7 +181,16 @@ Content comes in through `fakhernco-cms/migration/scripts/sync-from-wp.mjs`.
 - **Achievements:** `HIDDEN_FROM_INDEX` in `content.ts` keeps the category out of
   listings. It has its own archive, linked from the Legal Insights menu.
 - **Team grid:** `TeamSection` renders the CMS team-member collection on
-  `/meet-your-advocates`.
+  `/meet-your-advocates`, in rows of 3, 2, 3, 2 on desktop. Photos must be
+  900×1031, because the grid shows them at their natural size.
+- **Team profiles:** a member with a `bio` in a locale gets a page at
+  `/meet-your-advocates/<slug>` in that locale.
+  - Rendered by `components/team/TeamProfile.tsx`, shared by all three route
+    groups.
+  - In the bio field, paragraphs are separated by a blank line.
+  - The grid links only members who have a page, and the switcher, hreflang
+    and sitemap list only those pages.
+  - Content edits need no deploy.
 - **Google tags:**
   - `GT-NN6G692R` (`NEXT_PUBLIC_GOOGLE_TAG_ID`) plus Tag Manager `GTM-TM4BTKX6`
     (`NEXT_PUBLIC_GTM_ID`), both production only.

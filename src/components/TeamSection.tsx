@@ -1,10 +1,11 @@
 import Image from 'next/image';
-import { getTeamMembers } from '@/lib/content';
-import type { Locale } from '@/lib/locale';
+import Link from 'next/link';
+import { getTeamMembers, teamProfilePath, type TeamMember } from '@/lib/content';
+import { pathIn, type Locale } from '@/lib/locale';
 import { t } from '@/lib/ui';
 
 /** Name, role — with the comma of the page's own script. */
-const LIST_SEP: Record<Locale, string> = { en: ', ', ar: '، ', de: ', ' };
+export const LIST_SEP: Record<Locale, string> = { en: ', ', ar: '، ', de: ', ' };
 
 /** The page that carries the team grid. */
 export const TEAM_PAGE_SLUG = 'meet-your-advocates';
@@ -80,22 +81,58 @@ export async function TeamSection({ locale }: { locale: Locale }) {
                 i === smOddLast ? 'sm:col-start-2' : ''
               } ${lg[i]}`}
             >
-              {m.photo && (
-                <Image
-                  src={m.photo.src}
-                  alt={m.role ? `${m.name}${LIST_SEP[locale]}${m.role}` : m.name}
-                  width={m.photo.width}
-                  height={m.photo.height}
-                  sizes="(max-width: 640px) 100vw, 320px"
-                  className="mx-auto h-auto w-full bg-surface-alt"
-                />
-              )}
-              <h3 className="mt-5 text-card">{m.name}</h3>
+              {m.photo && <MemberPhoto member={m} locale={locale} />}
+              <h3 className="mt-5 text-card">
+                {m.hasProfile ? (
+                  <Link
+                    href={pathIn(teamProfilePath(m.slug), locale)}
+                    className="underline decoration-transparent underline-offset-4 transition-colors hover:decoration-ink"
+                  >
+                    {m.name}
+                  </Link>
+                ) : (
+                  m.name
+                )}
+              </h3>
               {m.role && <p className="mt-1 text-sm text-muted">{m.role}</p>}
             </li>
           ))}
         </ul>
       </div>
     </section>
+  );
+}
+
+/**
+ * The card's photo, linked to the profile when there is one.
+ *
+ * The name below is the link a screen reader or keyboard uses; this one is a
+ * larger target for the pointer only, so it is out of the tab order and hidden
+ * from assistive technology rather than announced twice.
+ */
+function MemberPhoto({
+  member: m,
+  locale,
+}: {
+  member: TeamMember;
+  locale: Locale;
+}) {
+  if (!m.photo) return null;
+  const image = (
+    <Image
+      src={m.photo.src}
+      alt={m.role ? `${m.name}${LIST_SEP[locale]}${m.role}` : m.name}
+      width={m.photo.width}
+      height={m.photo.height}
+      sizes="(max-width: 640px) 100vw, 320px"
+      className="mx-auto h-auto w-full bg-surface-alt transition-opacity hover:opacity-90"
+    />
+  );
+  return m.hasProfile ? (
+    <Link href={pathIn(teamProfilePath(m.slug), locale)} tabIndex={-1} aria-hidden className="block">
+      {image}
+    </Link>
+  ) : (
+    image
   );
 }
