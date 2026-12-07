@@ -10,9 +10,38 @@ const LIST_SEP: Record<Locale, string> = { en: ', ', ar: '، ', de: ', ' };
 export const TEAM_PAGE_SLUG = 'meet-your-advocates';
 
 /**
- * "Our Team / Meet the Team" — the grid of the firm's legal consultants, as
- * on the WordPress team page since November 2026 (five people: three, then
- * two centred beneath).
+ * Wide screens: rows of three, then two, repeating (3-2-3-2), the firm's
+ * choice on 2026-12-07, when the team grew to ten.
+ *
+ * The grid has six columns and every card spans two, so a row of `k` cards
+ * is centred by starting it at column 4 - k: a row of three at 1, a row of
+ * two at 2, a lone card at 3. Only each row's first card is placed; the rest
+ * follow on automatically. A short last row is centred the same way.
+ *
+ * The class names are written out in full because Tailwind only generates
+ * classes it can find in the source.
+ */
+const LG_ROW_SIZES = [3, 2];
+const LG_ROW_START: Record<number, string> = {
+  3: 'lg:col-start-1',
+  2: 'lg:col-start-2',
+  1: 'lg:col-start-3',
+};
+
+/** For each card, the class that places it on wide screens. */
+function lgPlacement(count: number): string[] {
+  const classes = Array<string>(count).fill('lg:col-start-auto');
+  for (let i = 0, row = 0; i < count; row++) {
+    const size = Math.min(LG_ROW_SIZES[row % LG_ROW_SIZES.length], count - i);
+    classes[i] = LG_ROW_START[size];
+    i += size;
+  }
+  return classes;
+}
+
+/**
+ * "Our Team / Meet the Team" — the grid of the firm's legal consultants.
+ * Rows of 3, 2, 3, 2 on desktop, two per row on tablets, one on phones.
  *
  * Read from the CMS team-member collection, sorted by `order`. The founder
  * is NOT in it: he is the page's own leadership section, which is CMS page
@@ -25,6 +54,10 @@ export async function TeamSection({ locale }: { locale: Locale }) {
   const members = await getTeamMembers(locale);
   if (!members.length) return null;
   const s = t(locale).team;
+  const lg = lgPlacement(members.length);
+  // Two per row on tablets (four columns, cards span two): an odd last
+  // card starts at column 2, which centres it.
+  const smOddLast = members.length % 2 === 1 ? members.length - 1 : -1;
 
   return (
     <section aria-labelledby="team-heading" className="border-t border-line">
@@ -33,10 +66,20 @@ export async function TeamSection({ locale }: { locale: Locale }) {
         <h2 id="team-heading" className="mt-4 text-center text-display">
           {s.heading}
         </h2>
-        {/* Flex-wrap, centred: a short last row sits in the middle, as on WordPress. */}
-        <ul className="section-body flex flex-wrap justify-center gap-10">
-          {members.map((m) => (
-            <li key={m.slug} className="w-full max-w-[20rem] text-center sm:w-[calc(50%-1.25rem)] lg:w-[calc(33.333%-1.75rem)]">
+        {/*
+          The max widths keep cards at 20rem with a 2.5rem gap: two cards
+          plus one gap on tablets (42.5rem), three plus two on desktop
+          (65rem). A grid in an RTL page runs right to left, so the
+          placement mirrors on the Arabic site without extra rules.
+        */}
+        <ul className="section-body mx-auto grid grid-cols-1 gap-10 sm:max-w-[42.5rem] sm:grid-cols-4 lg:max-w-[65rem] lg:grid-cols-6">
+          {members.map((m, i) => (
+            <li
+              key={m.slug}
+              className={`w-full max-w-[20rem] justify-self-center text-center sm:col-span-2 ${
+                i === smOddLast ? 'sm:col-start-2' : ''
+              } ${lg[i]}`}
+            >
               {m.photo && (
                 <Image
                   src={m.photo.src}
