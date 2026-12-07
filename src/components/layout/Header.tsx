@@ -111,29 +111,37 @@ export async function Header({ locale = 'en' }: { locale?: Locale } = {}) {
           )}
 
           <NavGroup label={s.services} wide>
-            <div className="border border-line bg-surface card-p shadow-[0_20px_50px_-24px_rgba(0,0,0,0.35)]">
-              {/* The section's own page, first, as in the other two menus. */}
-              <Link
-                href={L("/services")}
-                className="mb-8 block border-b border-line pb-4 font-display text-[1.0625rem] font-700 text-ink transition-opacity hover:opacity-60"
-              >
-                {s.allServices}
-              </Link>
-              <div className="columns-2 gap-x-12 xl:columns-3">
+            {/*
+              Three columns, as before, but compact (2026-12-07): the panel
+              was 703px tall, so on a laptop the bottom groups sat below the
+              screen, and because the header is sticky, scrolling the page
+              could not bring them up. Smaller headings and tighter rows
+              bring it to ~460px, with three columns from 1024px up
+              instead of two.
+
+              "View all services" is a large button at the end of the column
+              flow, not a header row (the firm's request, 2026-12-07): it
+              lands under the shortest column.
+
+              The max height is the fallback for a short window: the panel
+              scrolls itself rather than cutting off the last services.
+            */}
+            <div className="max-h-[calc(100dvh-7rem)] overflow-y-auto border border-line bg-surface px-8 py-5 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.35)]">
+              <div className="columns-3 gap-x-10">
                 {areas.map((area) => (
-                  <div key={area.slug} className="mb-9 break-inside-avoid last:mb-0">
+                  <div key={area.slug} className="mb-6 break-inside-avoid last:mb-0">
                     <Link
                       href={L(`/${area.slug}`)}
-                      className="block border-b-2 border-ink pb-2.5 font-display text-[0.9375rem] font-700 uppercase tracking-[0.06em] text-ink transition-opacity hover:opacity-60"
+                      className="block hyphens-auto break-words border-b-2 border-ink pb-2 font-display text-xs font-700 uppercase leading-snug tracking-[0.08em] text-ink transition-opacity hover:opacity-60"
                     >
                       {area.title}
                     </Link>
-                    <ul className="mt-4 flex flex-col gap-2">
+                    <ul className="mt-3">
                       {area.children.map((child) => (
-                        <li key={child.slug}>
+                        <li key={child.slug} className="pb-0.5">
                           <Link
                             href={L(`/${child.slug}`)}
-                            className="block text-[0.9063rem] leading-snug text-body transition-colors hover:text-ink"
+                            className="block hyphens-auto break-words text-[0.875rem] leading-5 text-body transition-colors hover:text-ink"
                           >
                             {child.title}
                           </Link>
@@ -142,6 +150,17 @@ export async function Header({ locale = 'en' }: { locale?: Locale } = {}) {
                     </ul>
                   </div>
                 ))}
+                <p className="break-inside-avoid">
+                  <Link
+                    href={L("/services")}
+                    className="flex w-full items-center justify-between gap-3 bg-ink px-5 py-3.5 font-display text-sm font-700 text-white transition-colors hover:bg-ink-2"
+                  >
+                    {s.viewAllServices}
+                    <span aria-hidden className="inline-block rtl:-scale-x-100">
+                      →
+                    </span>
+                  </Link>
+                </p>
               </div>
             </div>
           </NavGroup>

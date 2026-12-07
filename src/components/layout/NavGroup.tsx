@@ -54,7 +54,10 @@ export function NavGroup({
   }, [open]);
 
   return (
-    <div ref={root} className="relative">
+    // A wide menu is centred on the page, not on its button: centred on the
+    // button, a 1024px screen pushed it 66px off the left edge. With this
+    // wrapper unpositioned, the panel is placed against the sticky <header>.
+    <div ref={root} className={wide ? undefined : 'relative'}>
       <button
         type="button"
         aria-expanded={open}
@@ -77,7 +80,7 @@ export function NavGroup({
           if ((e.target as HTMLElement).closest('a')) setOpen(false);
         }}
         className={`absolute top-full z-50 ${
-          wide ? 'left-1/2 w-[64rem] max-w-[95vw] -translate-x-1/2' : 'start-0'
+          wide ? 'left-1/2 w-[70rem] max-w-[calc(100vw-2rem)] -translate-x-1/2' : 'start-0'
         }`}
       >
         {children}
