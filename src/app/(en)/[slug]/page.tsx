@@ -173,7 +173,13 @@ export default async function DocumentPage({ params }: { params: Promise<{ slug:
         did from the body of a page.
       */}
       <div className="site-container section grid gap-12 lg:grid-cols-[minmax(0,44rem)_1fr] lg:gap-16">
-        <div>
+        {/*
+          min-w-0: below lg the grid has one auto column, and without it the
+          column grew to the widest thing inside, a table's 34rem, so every
+          English article with a table scrolled sideways on a phone (found
+          2026-12-09). The table already scrolls in its own box.
+        */}
+        <div className="min-w-0">
           {doc.blocks.length > 0 ? (
             <BlockRenderer blocks={doc.blocks} />
           ) : (

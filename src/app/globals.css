@@ -94,6 +94,25 @@
 
   a { color: inherit; }
 
+  /*
+    Running text is justified to both edges across the site, articles
+    included, at the firm's request (2026-12-09, after the team profiles on
+    2026-12-07): ragged line ends read as untidy. No hyphenation, so a
+    phone's narrow column gets wider gaps between words rather than split
+    words. The last line of a paragraph stays aligned to the start, in
+    Arabic too.
+
+    Only paragraphs, list items, quotes and the CMS prose blocks inside
+    <main>. Headings, the small uppercase labels (.eyebrow), buttons, menus
+    (nav), tables and centred blocks keep their own alignment. :where()
+    keeps the specificity at zero, and this sits in the base layer, so a
+    text-start or text-center utility on an element still wins.
+  */
+  main :where(p, li, dd, blockquote, .prose-body):not(:where(.eyebrow, .text-center, .text-center *, nav *, table *, button *)) {
+    text-align: justify;
+    hyphens: manual;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 3px;
