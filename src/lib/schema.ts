@@ -244,12 +244,18 @@ export function profilePageSchema(
 
 /** Only emitted when the page genuinely has an FAQ block. */
 export function faqSchema(blocks: Block[]) {
-  const faq = blocks.find((b) => b.type === 'faq');
-  if (!faq || faq.type !== 'faq' || faq.items.length === 0) return null;
+  /*
+    Every FAQ block on the page, not just the first. An article can split its
+    questions around other content — the work-injury guide (2026-12-09) puts a
+    court ruling between its sixth and seventh question — and the questions
+    after the split belong in the FAQPage too.
+  */
+  const items = blocks.flatMap((b) => (b.type === 'faq' ? b.items : []));
+  if (items.length === 0) return null;
 
   return {
     '@type': 'FAQPage',
-    mainEntity: faq.items.map((item) => ({
+    mainEntity: items.map((item) => ({
       '@type': 'Question',
       name: item.question,
       acceptedAnswer: { '@type': 'Answer', text: item.answer },
