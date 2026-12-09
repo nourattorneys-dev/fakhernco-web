@@ -7,6 +7,7 @@ import {
   localesFor,
   getDocument,
   getPracticeAreas,
+  sectionCrumb,
   type Doc,
 } from '@/lib/content';
 import { alternatesFor, LOCALE_OG, pageTitle } from '@/lib/locale';
@@ -96,8 +97,10 @@ export default async function DocumentPage({ params }: { params: Promise<{ slug:
   const description = describe(doc);
   const label = LABEL[doc.kind];
 
+  const section = sectionCrumb(doc, 'en');
   const crumbs = [
     { name: 'Home', path: '/' },
+    ...(section ? [section] : []),
     ...(doc.practiceArea
       ? [{ name: doc.practiceArea.title, path: `/${doc.practiceArea.slug}` }]
       : []),
@@ -123,6 +126,14 @@ export default async function DocumentPage({ params }: { params: Promise<{ slug:
           <div>
           <nav aria-label="Breadcrumb" className="text-xs text-muted">
             <Link href="/" className="hover:text-ink">Home</Link>
+            {section && (
+              <>
+                <span aria-hidden className="mx-2">/</span>
+                <Link href={section.path} className="hover:text-ink">
+                  {section.name}
+                </Link>
+              </>
+            )}
             {doc.practiceArea && (
               <>
                 <span aria-hidden className="mx-2">/</span>

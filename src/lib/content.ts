@@ -26,6 +26,7 @@ import {
   type Locale,
 } from './locale';
 import { altIn } from './media-alt';
+import { href, t } from './ui';
 
 // ------------------------------------------------------------------- types
 
@@ -915,6 +916,32 @@ export function clamp(text: string, max = 160): string {
   const flat = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   if (flat.length <= max) return flat;
   return `${flat.slice(0, flat.lastIndexOf(' ', max))}…`;
+}
+
+/**
+ * The section an article sits in, for its breadcrumb: Home / section / title.
+ *
+ * Articles keep their flat addresses (/<slug>, as on WordPress). On 2026-12-09
+ * the firm asked for the section to show in the breadcrumb instead of moving
+ * articles into a folder, which would have changed ~145 indexed addresses.
+ * A case win points at its own archive (Achievements, a HIDDEN_FROM_INDEX
+ * category). Every other article, and every case study, points at the Legal
+ * Insights hub, where both are listed. Pages and services get no section.
+ *
+ * Pass getNavPaths(locale) as `available`, as the header does. Then a locale
+ * whose hub doesn't exist links the English one rather than a 404.
+ */
+export function sectionCrumb(
+  doc: Doc,
+  locale: Locale,
+  available?: Set<string>,
+): { name: string; path: string } | null {
+  if (doc.kind !== 'post' && doc.kind !== 'case-study') return null;
+  const archive = (doc.categories ?? []).find((c) => HIDDEN_FROM_INDEX.has(c.slug));
+  if (archive) {
+    return { name: archive.name, path: href(locale, `/legal-insights/${archive.slug}`, available) };
+  }
+  return { name: t(locale).insights, path: href(locale, '/legal-insights', available) };
 }
 
 /** Meta description: the CMS value, else the first real prose on the page. */

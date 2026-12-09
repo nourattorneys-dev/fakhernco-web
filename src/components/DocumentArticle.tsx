@@ -5,7 +5,7 @@ import { articleSchema, faqSchema, graph, serviceSchema } from '@/lib/schema';
 import { breadcrumbSchema } from '@/lib/schema';
 import { LOCALE_DATE, pathIn, type Locale } from '@/lib/locale';
 import { t } from '@/lib/ui';
-import type { Doc } from '@/lib/content';
+import { getNavPaths, sectionCrumb, type Doc } from '@/lib/content';
 import { TEAM_PAGE_SLUG, TeamSection } from '@/components/TeamSection';
 import { HEADER_WITH_PHOTO, HeaderPhoto } from '@/components/HeaderPhoto';
 
@@ -28,7 +28,7 @@ import { HEADER_WITH_PHOTO, HeaderPhoto } from '@/components/HeaderPhoto';
  * published date — and folding those together is a separate decision about the
  * highest-traffic route on the site, not a side effect of adding a language.
  */
-export function DocumentArticle({
+export async function DocumentArticle({
   doc,
   description,
   locale,
@@ -41,6 +41,8 @@ export function DocumentArticle({
   const label = s.kindLabel[doc.kind];
   const home = pathIn('/', locale);
   const self = pathIn(`/${doc.slug}`, locale);
+  // getNavPaths is the same cached call the header makes, so no extra request.
+  const section = sectionCrumb(doc, locale, await getNavPaths(locale));
 
   return (
     <article>
@@ -48,6 +50,7 @@ export function DocumentArticle({
         data={graph(
           breadcrumbSchema([
             { name: s.home, path: home },
+            ...(section ? [section] : []),
             { name: doc.title, path: self },
           ]),
           /*
@@ -70,6 +73,16 @@ export function DocumentArticle({
             <Link href={home} className="hover:text-ink">
               {s.home}
             </Link>
+            {section && (
+              <>
+                <span aria-hidden className="mx-2">
+                  /
+                </span>
+                <Link href={section.path} className="hover:text-ink">
+                  {section.name}
+                </Link>
+              </>
+            )}
             <span aria-hidden className="mx-2">
               /
             </span>
