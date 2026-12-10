@@ -201,7 +201,7 @@ export async function Homepage({ locale = 'en' }: { locale?: Locale }) {
                   )}
                   <h3 className="mt-3 text-lg leading-snug">{post.title}</h3>
                   {post.excerpt && (
-                    <p className="mt-3 line-clamp-3 text-sm text-body">{post.excerpt}</p>
+                    <p className="mt-3 line-clamp-3 text-start text-sm text-body">{post.excerpt}</p>
                   )}
                 </Link>
               ))}

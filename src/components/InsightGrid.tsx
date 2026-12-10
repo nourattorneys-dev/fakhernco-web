@@ -58,7 +58,7 @@ export function InsightGrid({ posts, locale = DEFAULT_LOCALE }: { posts: Summary
               )}
               <h2 className="mt-3 text-lg leading-snug">{post.title}</h2>
               {post.excerpt && (
-                <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-body">{post.excerpt}</p>
+                <p className="mt-3 line-clamp-4 text-start text-sm leading-relaxed text-body">{post.excerpt}</p>
               )}
               <span className="mt-auto pt-5 font-display text-sm font-600 text-ink underline decoration-faint underline-offset-4 transition-colors group-hover:decoration-ink">
                 {s.readArticle}

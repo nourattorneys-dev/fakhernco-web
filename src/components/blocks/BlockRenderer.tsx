@@ -110,7 +110,7 @@ function BlockItem({ block }: { block: Block }) {
           {block.items.map((card, i) => (
             <div key={i} className="border border-line bg-surface-alt p-5">
               <h3 className="text-base font-semibold">{card.title}</h3>
-              {card.text && <p className="mt-2 text-sm text-body">{card.text}</p>}
+              {card.text && <p className="mt-2 text-start text-sm text-body">{card.text}</p>}
               {card.href && (
                 <a href={card.href} className="mt-3 inline-block text-sm text-ink underline">
                   Read more

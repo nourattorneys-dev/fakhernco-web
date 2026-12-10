@@ -113,6 +113,21 @@
     hyphens: manual;
   }
 
+  /*
+    A heading inside a justified element would inherit the justification.
+    The listing cards are <li>s with an <h2>/<h3> title, so on 2026-12-10 the
+    Legal Insights and Services cards showed titles stretched edge to edge
+    with wide gaps between words. Headings keep their start alignment unless
+    they sit in a centred block.
+
+    Short card text (listing excerpts, service subheads, CMS card blocks) is
+    not running text either: it carries `text-start` in its component, since
+    justifying three lines in a narrow column only opens gaps.
+  */
+  main :where(li, dd, blockquote, .prose-body) :where(h1, h2, h3, h4, h5, h6):not(:where(.text-center, .text-center *)) {
+    text-align: start;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 3px;

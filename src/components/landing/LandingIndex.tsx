@@ -91,7 +91,7 @@ export async function LandingIndex({
                 <h3 className="text-card group-hover:underline group-hover:decoration-faint group-hover:underline-offset-4">
                   {p.title}
                 </h3>
-                {p.subhead && <p className="mt-3 text-sm text-body">{p.subhead}</p>}
+                {p.subhead && <p className="mt-3 text-start text-sm text-body">{p.subhead}</p>}
                 {/*
                   No URL caption. It was there so reviewers could match a card to
                   the page they were checking; to a client it is noise, and it

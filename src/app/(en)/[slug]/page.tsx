@@ -201,7 +201,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ slug:
         <aside className="lg:sticky lg:top-28 lg:self-start">
           <div className="bg-ink card-p text-white">
             <h2 className="text-xl text-white">Speak to a lawyer</h2>
-            <p className="mt-3 text-sm leading-relaxed text-white/70">
+            <p className="mt-3 text-start text-sm leading-relaxed text-white/70">
               Tell us about your matter and a member of our team will respond within one business
               day.
             </p>
