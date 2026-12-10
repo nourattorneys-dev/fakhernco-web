@@ -23,16 +23,19 @@ export function InsightGrid({ posts, locale = DEFAULT_LOCALE }: { posts: Summary
   const showImages = locale === DEFAULT_LOCALE;
   return (
     /*
-      Cell borders rather than a 1px gap over a grey background: with the gap
-      trick, a short last row (or a one-article archive such as Achievements)
-      showed its empty cells as solid grey blocks.
+      Separate cards with space between them, each with its own border, the
+      same as the Services cards. The grid used to be one tiled block with
+      shared cell borders, which the firm found read as a solid cube
+      (2026-12-10). Own borders also keep a short last row, or a one-article
+      archive such as Achievements, free of empty grey cells — the reason the
+      old 1px-gap-over-grey trick was dropped.
     */
-    <ul className="grid border-s border-t border-line md:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       {posts.map((post, i) => (
-        <li key={post.slug} className="border-e border-b border-line bg-surface">
+        <li key={post.slug}>
           <Link
             href={pathIn(`/${post.slug}`, locale)}
-            className="group flex h-full flex-col transition-colors hover:bg-surface-alt"
+            className="group flex h-full flex-col overflow-hidden border border-line bg-surface transition-colors hover:border-ink hover:bg-surface-alt"
           >
             {showImages && post.image && (
               <Image
