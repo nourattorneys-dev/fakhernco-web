@@ -29,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: page?.seo?.metaTitle ?? page?.title ?? undefined,
       description: page?.seo?.metaDescription ?? undefined,
       locale: 'ar_AE',
+      url: '/ar',
       type: 'website',
       siteName: 'فاخر ومشاركوه',
       images: [DEFAULT_OG_IMAGE],

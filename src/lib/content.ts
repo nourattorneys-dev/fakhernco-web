@@ -588,6 +588,8 @@ export type TeamMember = {
   photo: MediaImage | null;
   /** True when the member has a bio in this locale, and so a profile page. */
   hasProfile: boolean;
+  /** When the CMS entry last changed. The sitemap's lastmod for the profile. */
+  updatedAt?: string | null;
 };
 
 export type TeamProfile = TeamMember & {
@@ -618,6 +620,7 @@ export async function getTeamMembers(locale = 'en'): Promise<TeamMember[]> {
     'fields[1]': 'slug',
     'fields[2]': 'role',
     'fields[3]': 'bio',
+    'fields[4]': 'updatedAt',
     'sort[0]': 'order:asc',
     'populate[photo]': 'true',
   });
@@ -627,6 +630,7 @@ export async function getTeamMembers(locale = 'en'): Promise<TeamMember[]> {
     role: r.role ?? null,
     photo: mediaImage(r.photo, r.name),
     hasProfile: bioParagraphs(r.bio).length > 0,
+    updatedAt: r.updatedAt ?? null,
   }));
 }
 
@@ -909,6 +913,108 @@ export async function getAllSlugs(collection: string, locale = 'en'): Promise<st
     locale,
   });
   return rows.map((r) => r.slug).filter(Boolean);
+}
+
+/** A slug with the time its CMS entry last changed. */
+export type Dated = { slug: string; updatedAt: string | null };
+
+/**
+ * Every slug in a collection with its `updatedAt`, for the sitemap's lastmod.
+ *
+ * The sitemap used to stamp every URL with the time it was generated, so 561
+ * of 563 entries carried the same second (SEO audit, 2026-12-12). Google only
+ * trusts lastmod when it tracks real changes, and ignores it site-wide when it
+ * does not.
+ *
+ * `updatedAt` is when the entry was last saved in this locale. Publishing one
+ * locale also re-saves the fields the locales share, so it can move on a
+ * sibling too. That is still a real write to the page, and far closer to the
+ * truth than a build time.
+ */
+export async function getDatedSlugs(collection: string, locale = 'en'): Promise<Dated[]> {
+  const rows = await strapiFetchAll<{ slug: string; updatedAt?: string | null }>(collection, {
+    'fields[0]': 'slug',
+    'fields[1]': 'updatedAt',
+    locale,
+  });
+  return rows.filter((r) => r.slug).map((r) => ({ slug: r.slug, updatedAt: r.updatedAt ?? null }));
+}
+
+/** Posts with their category slugs too: an archive's lastmod is its newest post's. */
+export async function getDatedPosts(locale = 'en'): Promise<(Dated & { categories: string[] })[]> {
+  const rows = await strapiFetchAll<Record<string, any>>('posts', {
+    'fields[0]': 'slug',
+    'fields[1]': 'updatedAt',
+    'populate[categories][fields][0]': 'slug',
+    locale,
+  });
+  return rows
+    .filter((r) => r.slug)
+    .map((r) => ({
+      slug: r.slug,
+      updatedAt: r.updatedAt ?? null,
+      categories: (r.categories ?? []).map((c: any) => c.slug).filter(Boolean),
+    }));
+}
+
+/** Members who have a profile page in this locale, with their `updatedAt`. */
+export async function getDatedTeamProfiles(locale = 'en'): Promise<Dated[]> {
+  return (await getTeamMembers(locale))
+    .filter((m) => m.hasProfile)
+    .map((m) => ({ slug: m.slug, updatedAt: m.updatedAt ?? null }));
+}
+
+/** The lawyer an article names as its author. `path` is their profile page. */
+export type ArticleAuthor = { name: string; path: string | null; jobTitle: string | null };
+
+/** A link to a team profile, in any locale: /meet-your-advocates/<slug> or /ar/… */
+const PROFILE_LINK =
+  /<a\s[^>]*href="(?:https?:\/\/[^"/]+)?(?:\/[a-z]{2})?\/meet-your-advocates\/([a-z0-9-]+)\/?"[^>]*>(.*?)<\/a>/gi;
+
+/**
+ * The named author of an article, read from its byline.
+ *
+ * Posts have no author field in the CMS. An attributed article opens with a
+ * byline paragraph instead: `<em>By <a href="/meet-your-advocates/<slug>">Name
+ * </a>, Legal Associate</em>` ("بقلم …" in Arabic, linking /ar/…). The Article
+ * markup named the consultancy as author on every article, which contradicted
+ * that visible byline (SEO audit, 2026-12-12).
+ *
+ * Only the FIRST block counts, and only when it is short and holds exactly one
+ * profile link. A paragraph further down that happens to mention a colleague
+ * is not a byline.
+ *
+ * The name, role and page come from the team collection in this locale, so the
+ * markup matches the profile it points at. If that lookup fails or the member
+ * has no page here, the byline's own text is used and the article still names
+ * its author. A CMS hiccup on a side query must not take an article down.
+ */
+export async function articleAuthor(doc: Doc, locale: Locale = DEFAULT_LOCALE): Promise<ArticleAuthor | null> {
+  if (doc.kind !== 'post') return null;
+  const first = doc.blocks[0];
+  if (!first || first.type !== 'paragraph') return null;
+
+  const text = first.html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const links = [...first.html.matchAll(PROFILE_LINK)];
+  if (links.length !== 1 || text.length > 120) return null;
+
+  const slug = links[0][1];
+  const written = links[0][2].replace(/<[^>]+>/g, '').trim();
+  if (!written) return null;
+
+  try {
+    const member = (await getTeamMembers(locale)).find((m) => m.slug === slug);
+    if (member?.hasProfile) {
+      return {
+        name: member.name,
+        path: pathIn(teamProfilePath(slug), locale),
+        jobTitle: member.role,
+      };
+    }
+  } catch {
+    // Fall through to the byline's own text.
+  }
+  return { name: written, path: null, jobTitle: null };
 }
 
 /** Clamp to roughly what Google renders, on a word boundary. */

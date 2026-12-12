@@ -1,6 +1,7 @@
 import { Homepage } from '@/components/home/Homepage';
 import { alternatesFor } from '@/lib/locale';
 import { localesFor } from '@/lib/content';
+import { openGraphFor } from '@/lib/og';
 
 export const revalidate = 300;
 
@@ -12,6 +13,7 @@ export const revalidate = 300;
 export const metadata = {
   // The Arabic homepage now genuinely exists, so this can finally claim it.
   alternates: alternatesFor('/', await localesFor('/')),
+  openGraph: openGraphFor('en', '/'),
 };
 
 export default function HomePage() {

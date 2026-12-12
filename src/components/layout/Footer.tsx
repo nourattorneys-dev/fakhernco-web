@@ -19,15 +19,15 @@ const OFFICES = [
 ] as const;
 
 /**
- * The federation pages. Titles are hardcoded because these four have no
- * Arabic localisation — an entry here would render English either way, and
- * the CMS has nothing better to offer.
+ * The federation pages, in display order. Their labels are per locale, in
+ * ui.ts (`federationLinks`): all four pages are translated now, and the footer
+ * used to show their English titles on the Arabic and German sites.
  */
 const FEDERATION = [
-  { slug: 'skp-business-federation', title: 'SKP Business Federation' },
-  { slug: 'our-federation-partners', title: 'Our federation partners' },
-  { slug: 'the-integrated-service-model', title: 'The integrated service model' },
-  { slug: 'the-client-advantage', title: 'The client advantage' },
+  'skp-business-federation',
+  'our-federation-partners',
+  'the-integrated-service-model',
+  'the-client-advantage',
 ] as const;
 
 export async function Footer({ locale = 'en' }: { locale?: Locale } = {}) {
@@ -77,6 +77,13 @@ export async function Footer({ locale = 'en' }: { locale?: Locale } = {}) {
                 <Link href={L(`/${item.slug}`)} className="hover:text-ink">{item.title}</Link>
               </li>
             ))}
+            {/*
+              The consultation page had no link from the German site at all:
+              in English and Arabic it is reached from inside articles, and
+              German has none (SEO audit, 2026-12-12). A footer link gives it
+              one on every page, in every language.
+            */}
+            <li><Link href={L("/legal-consultations")} className="hover:text-ink">{s.consultations}</Link></li>
             <li><Link href={L("/legal-insights")} className="hover:text-ink">{s.insights}</Link></li>
             <li><Link href={L("/contact-us")} className="hover:text-ink">{s.contact}</Link></li>
           </ul>
@@ -101,9 +108,9 @@ export async function Footer({ locale = 'en' }: { locale?: Locale } = {}) {
             {s.federation}
           </h2>
           <ul className="mt-3 flex flex-col gap-1.5 text-sm">
-            {FEDERATION.map((f) => (
-              <li key={f.slug}>
-                <Link href={L(`/${f.slug}`)} className="hover:text-ink">{f.title}</Link>
+            {FEDERATION.map((slug) => (
+              <li key={slug}>
+                <Link href={L(`/${slug}`)} className="hover:text-ink">{s.federationLinks[slug]}</Link>
               </li>
             ))}
           </ul>

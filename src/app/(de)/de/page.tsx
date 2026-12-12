@@ -54,6 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
         og:site_name — the same trap, written down so German does not repeat it.
       */
       locale: LOCALE_OG.de,
+      url: '/de',
       type: 'website',
       siteName: 'Fakher & Co',
       images: [DEFAULT_OG_IMAGE],

@@ -10,7 +10,7 @@
 
 import { DEFAULT_LOCALE, LOCALE_LANG_TAG, pathIn, type Locale } from './locale';
 import { PHONE } from './contact';
-import type { Block, Doc } from './content';
+import type { ArticleAuthor, Block, Doc } from './content';
 import { SITE } from './site';
 
 const ORG_ID = `${SITE}/#organization`;
@@ -180,7 +180,25 @@ export const SITE_NAME: Record<Locale, string> = {
   de: 'Fakher & Co',
 };
 
-export function articleSchema(doc: Doc, description: string, locale: Locale = 'en') {
+/**
+ * `author` is the lawyer the article's byline names (articleAuthor() in
+ * content.ts), or null for an article the consultancy publishes unsigned.
+ *
+ * A signed article used to name the consultancy here while showing a person's
+ * name on the page, which is the mismatch Google's Article guidance warns
+ * about. The Person carries the same @id as the one on their profile page
+ * (profilePageSchema below), so both pages describe one entity.
+ *
+ * No dateModified: the CMS records when an entry was last SAVED, and bulk
+ * imports re-saved every article on 2026-11-29 without changing a word. A
+ * "modified" date shown in search results has to mean the text changed.
+ */
+export function articleSchema(
+  doc: Doc,
+  description: string,
+  locale: Locale = 'en',
+  author: ArticleAuthor | null = null,
+) {
   const path = localePath(doc.slug, locale);
   return {
     '@type': 'Article',
@@ -188,7 +206,17 @@ export function articleSchema(doc: Doc, description: string, locale: Locale = 'e
     headline: doc.title,
     description,
     datePublished: doc.publishedDate ?? undefined,
-    author: { '@id': ORG_ID },
+    author: author
+      ? {
+          '@type': 'Person',
+          ...(author.path
+            ? { '@id': `${SITE}${author.path}#person`, url: `${SITE}${author.path}` }
+            : {}),
+          name: author.name,
+          jobTitle: author.jobTitle ?? undefined,
+          worksFor: { '@id': ORG_ID },
+        }
+      : { '@id': ORG_ID },
     publisher: { '@id': ORG_ID },
     mainEntityOfPage: `${SITE}${path}`,
     inLanguage: langTag(locale),

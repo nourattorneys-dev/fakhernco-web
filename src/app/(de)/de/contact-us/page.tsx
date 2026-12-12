@@ -6,6 +6,7 @@ import { ContactForm } from '@/components/ContactForm';
 import { JsonLd } from '@/components/JsonLd';
 import { breadcrumbSchema, graph } from '@/lib/schema';
 import { t } from '@/lib/ui';
+import { openGraphFor } from '@/lib/og';
 
 export const revalidate = 300;
 
@@ -51,6 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ? describe(page)
       : 'Nehmen Sie Kontakt mit Fakher & Co zu Ihrem rechtlichen Anliegen auf.',
     alternates: alternatesFor('/de/contact-us', await localesFor('/contact-us')),
+    openGraph: openGraphFor('de', '/de/contact-us'),
   };
 }
 

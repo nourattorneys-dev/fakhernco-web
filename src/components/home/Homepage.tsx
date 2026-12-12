@@ -111,6 +111,12 @@ export async function Homepage({ locale = 'en' }: { locale?: Locale }) {
           {/* The page's single H1. Content blocks can only emit h2-h4. */}
           <h1 className="mt-5 pe-9 text-hero text-white lg:pe-0">
             <span className="block">{titleHead}</span>
+            {/*
+              A real space between the two lines. Each span is its own block,
+              so the page looked right, but the heading's text read
+              "Expert Legal Servicesin the UAE" to anything that reads the
+              text rather than the layout (SEO audit, 2026-12-12).
+            */}{' '}
             {titleTail.length > 0 && (
               <span className="block text-white/55">
                 {s.heroSplit.trim()} {titleTail.join(s.heroSplit)}

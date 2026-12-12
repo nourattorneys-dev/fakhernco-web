@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { describe, getPage, getPracticeAreas } from '@/lib/content';
 import { alternatesFor } from '@/lib/locale';
 import { localesFor } from '@/lib/content';
+import { openGraphFor } from '@/lib/og';
 import { BlockRenderer } from '@/components/blocks/BlockRenderer';
 
 export const revalidate = 300;
@@ -21,6 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ? describe(page)
       : 'Litigation, contracts, company formation and private notary services across the UAE.',
     alternates: alternatesFor('/services', await localesFor('/services')),
+    openGraph: openGraphFor('en', '/services'),
   };
 }
 

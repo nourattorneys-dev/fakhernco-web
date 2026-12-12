@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
+  articleAuthor,
   describe,
   getAllSlugs,
   localesFor,
@@ -96,6 +97,8 @@ export default async function DocumentPage({ params }: { params: Promise<{ slug:
 
   const description = describe(doc);
   const label = LABEL[doc.kind];
+  // The lawyer named in the byline, so the Article markup names them too.
+  const author = await articleAuthor(doc, 'en');
 
   const section = sectionCrumb(doc, 'en');
   const crumbs = [
@@ -115,7 +118,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ slug:
         data={graph(
           breadcrumbSchema(crumbs),
           doc.kind === 'post' || doc.kind === 'case-study'
-            ? articleSchema(doc, description)
+            ? articleSchema(doc, description, 'en', author)
             : serviceSchema(doc, description),
           faqSchema(doc.blocks),
         )}

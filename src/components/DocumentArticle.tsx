@@ -5,8 +5,9 @@ import { articleSchema, faqSchema, graph, serviceSchema } from '@/lib/schema';
 import { breadcrumbSchema } from '@/lib/schema';
 import { LOCALE_DATE, pathIn, type Locale } from '@/lib/locale';
 import { t } from '@/lib/ui';
-import { getNavPaths, sectionCrumb, type Doc } from '@/lib/content';
+import { articleAuthor, getNavPaths, sectionCrumb, type Doc } from '@/lib/content';
 import { TEAM_PAGE_SLUG, TeamSection } from '@/components/TeamSection';
+import { CaseStudies } from '@/components/insights/CaseStudies';
 import { HEADER_WITH_PHOTO, HeaderPhoto } from '@/components/HeaderPhoto';
 
 /**
@@ -43,6 +44,8 @@ export async function DocumentArticle({
   const self = pathIn(`/${doc.slug}`, locale);
   // getNavPaths is the same cached call the header makes, so no extra request.
   const section = sectionCrumb(doc, locale, await getNavPaths(locale));
+  // The lawyer named in the byline, so the Article markup names them too.
+  const author = await articleAuthor(doc, locale);
 
   return (
     <article>
@@ -60,7 +63,7 @@ export async function DocumentArticle({
             our-unwavering-principles, why-choose-fakherco — as services.
           */
           doc.kind === 'post' || doc.kind === 'case-study'
-            ? articleSchema(doc, description, locale)
+            ? articleSchema(doc, description, locale, author)
             : serviceSchema(doc, description, locale),
           faqSchema(doc.blocks),
         )}
@@ -139,6 +142,13 @@ export async function DocumentArticle({
       </div>
 
       {doc.slug === TEAM_PAGE_SLUG && <TeamSection locale={locale} />}
+
+      {/*
+        A locale with articles has the Legal Insights hub, which lists the case
+        studies itself and never reaches this template. German has none, so its
+        /de/legal-insights is this CMS page, and the case studies go here.
+      */}
+      {doc.slug === 'legal-insights' && <CaseStudies locale={locale} />}
 
       <section className="bg-ink">
         <div className="site-container section-tight flex flex-wrap items-center justify-between gap-8">

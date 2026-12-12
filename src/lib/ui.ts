@@ -62,7 +62,19 @@ export const UI = {
     hours: '8AM – 8PM',
 
     firm: 'Firm',
+    consultations: 'Legal Consultations',
     federation: 'SKP Federation',
+    /**
+     * Footer labels for the four federation pages, by slug. Each locale uses
+     * its own page titles from the CMS. They were English in every language
+     * while those pages had no translation (SEO audit, 2026-12-12).
+     */
+    federationLinks: {
+      'skp-business-federation': 'SKP Business Federation',
+      'our-federation-partners': 'Our federation partners',
+      'the-integrated-service-model': 'The integrated service model',
+      'the-client-advantage': 'The client advantage',
+    },
     offices: 'Offices',
     privacy: 'Privacy policy',
     rightsReserved: 'All rights reserved.',
@@ -277,7 +289,14 @@ export const UI = {
     hours: '8 صباحاً – 8 مساءً',
 
     firm: 'المكتب',
+    consultations: 'الاستشارات القانونية',
     federation: 'اتحاد SKP',
+    federationLinks: {
+      'skp-business-federation': 'اتحاد SKP للأعمال',
+      'our-federation-partners': 'شركاؤنا في الاتحاد',
+      'the-integrated-service-model': 'نموذج الخدمات المتكاملة',
+      'the-client-advantage': 'مزايا العميل',
+    },
     offices: 'المكاتب',
     privacy: 'سياسة الخصوصية',
     rightsReserved: 'جميع الحقوق محفوظة.',
@@ -482,7 +501,14 @@ export const UI = {
     hours: '8:00 – 20:00 Uhr',
 
     firm: 'Kanzlei',
+    consultations: 'Rechtsberatung',
     federation: 'SKP Federation',
+    federationLinks: {
+      'skp-business-federation': 'SKP Business Federation',
+      'our-federation-partners': 'Unsere Partner in der Federation',
+      'the-integrated-service-model': 'Das integrierte Servicemodell',
+      'the-client-advantage': 'Ihr Vorteil als Mandant',
+    },
     offices: 'Standorte',
     privacy: 'Datenschutzerklärung',
     rightsReserved: 'Alle Rechte vorbehalten.',

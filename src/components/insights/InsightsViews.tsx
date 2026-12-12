@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
   HIDDEN_FROM_INDEX,
-  getCaseStudies,
   getCategories,
   getPosts,
   getPostsByCategory,
@@ -11,6 +9,8 @@ import {
 } from '@/lib/content';
 import { alternatesFor, pathIn, type Locale } from '@/lib/locale';
 import { t } from '@/lib/ui';
+import { openGraphFor } from '@/lib/og';
+import { CaseStudies } from '@/components/insights/CaseStudies';
 import { CategoryFilter, InsightGrid, Pagination } from '@/components/InsightGrid';
 import { JsonLd } from '@/components/JsonLd';
 import { breadcrumbSchema, graph } from '@/lib/schema';
@@ -37,16 +37,13 @@ export async function insightsIndexMetadata(locale: Locale): Promise<Metadata> {
     title: s.insights,
     description: s.insightsList.description,
     alternates: alternatesFor(path, await localesFor('/legal-insights')),
+    openGraph: openGraphFor(locale, path),
   };
 }
 
 export async function InsightsIndex({ locale }: { locale: Locale }) {
   const s = t(locale);
-  const [posts, categories, caseStudies] = await Promise.all([
-    getPosts(locale),
-    getCategories(locale),
-    getCaseStudies(locale),
-  ]);
+  const [posts, categories] = await Promise.all([getPosts(locale), getCategories(locale)]);
   if (!posts.length) notFound();
   const listed = categories.filter((c) => !HIDDEN_FROM_INDEX.has(c.slug));
   const pageCount = Math.ceil(posts.length / PER_PAGE);
@@ -74,36 +71,7 @@ export async function InsightsIndex({ locale }: { locale: Locale }) {
         />
       </div>
 
-      {/*
-        Case studies had no listing anywhere and no inbound links — they
-        imported cleanly, returned 200, and were unreachable.
-      */}
-      {caseStudies.length > 0 && (
-        <section className="border-t border-line bg-surface-alt">
-          <div className="site-container section">
-            <p className="eyebrow text-ink">{s.insightsList.caseStudiesEyebrow}</p>
-            <h2 className="mt-4 text-display">{s.insightsList.caseStudiesTitle}</h2>
-            <p className="mt-4 max-w-[62ch] text-body">{s.insightsList.caseStudiesLead}</p>
-            <div className="section-body grid gap-px border border-line bg-line md:grid-cols-2">
-              {caseStudies.map((c) => (
-                <Link
-                  key={c.slug}
-                  href={pathIn(`/${c.slug}`, locale)}
-                  className="group flex flex-col bg-surface card-p transition-colors hover:bg-surface-alt"
-                >
-                  <h3 className="text-card">{c.title}</h3>
-                  {c.excerpt && (
-                    <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-body">{c.excerpt}</p>
-                  )}
-                  <span className="mt-auto pt-5 font-display text-sm font-600 underline decoration-faint underline-offset-4 group-hover:decoration-ink">
-                    {s.insightsList.readCaseStudy}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      <CaseStudies locale={locale} />
     </>
   );
 }
@@ -123,6 +91,7 @@ export function insightsPagedMetadata(locale: Locale, page: string): Metadata {
     title: s.pagedTitle(Number(page)),
     description: s.pagedDescription(Number(page)),
     alternates: { canonical: pathIn(`/legal-insights/page/${page}`, locale) },
+    openGraph: openGraphFor(locale, pathIn(`/legal-insights/page/${page}`, locale)),
   };
 }
 
@@ -183,6 +152,7 @@ export async function insightsCategoryMetadata(locale: Locale, category: string)
     title: hidden ? found.name : s.categoryTitle(found.name),
     description: hidden ? s.achievementsLead : s.categoryDescription(found.name, found.count),
     alternates: alternatesFor(path, await localesFor(`/legal-insights/${category}`)),
+    openGraph: openGraphFor(locale, path),
   };
 }
 
