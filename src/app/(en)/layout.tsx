@@ -40,7 +40,10 @@ export const metadata: Metadata = {
   title: {
     // Imported metaTitles already had "- Fakher & Co" stripped, so the
     // template appends the brand exactly once.
-    default: 'Fakher & Co — Expert Legal Services in the UAE',
+    // Only the homepage uses the default. It names what the business is and
+    // where: a legal consultancy (never "law firm") with its UAE office in
+    // Abu Dhabi (keyword-map review, 2026-12-13).
+    default: 'Fakher & Co — Legal Consultants in Abu Dhabi, UAE',
     template: `%s${TITLE_SUFFIX.en}`,
   },
   description:
