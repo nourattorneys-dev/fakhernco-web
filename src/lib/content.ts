@@ -467,11 +467,35 @@ export async function getPracticeAreas(
     'sort[0]': 'order:asc',
     'populate[pages][fields][0]': 'title',
     'populate[pages][fields][1]': 'slug',
+    'populate[pages][fields][2]': 'menuOrder',
   });
   return areas.map((a) => ({
     ...summarise(a),
-    children: (a.pages ?? []).map(summarise),
+    children: [...(a.pages ?? [])].sort(byMenuOrder).map(summarise),
   }));
+}
+
+/**
+ * The order of a group's services, decided here rather than by Strapi.
+ *
+ * Strapi returns `pages` in relation order, and that order does not survive
+ * publishing: publish a group after some of its pages and those pages move to
+ * the end of its list, in that language only. Two CMS edits that changed no
+ * order on purpose reordered the Arabic Services menu that way (2026-12-12 and
+ * 2026-12-13), while English and German stayed as they were.
+ *
+ * `menuOrder` comes first. It is one number shared by every language, so an
+ * editor can still lift a service above its neighbours. Every page has 0
+ * today, so the slug decides, which is the order English and German already
+ * had. Slugs are compared by code unit, not localeCompare, because that is
+ * the order those lists were in and a locale-aware compare may rank hyphens
+ * differently.
+ */
+function byMenuOrder(a: Record<string, any>, b: Record<string, any>): number {
+  const byNumber = (a.menuOrder ?? 0) - (b.menuOrder ?? 0);
+  if (byNumber !== 0) return byNumber;
+  if (a.slug === b.slug) return 0;
+  return a.slug < b.slug ? -1 : 1;
 }
 
 export type Homepage = {
