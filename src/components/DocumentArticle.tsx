@@ -4,8 +4,15 @@ import { JsonLd } from '@/components/JsonLd';
 import { articleSchema, faqSchema, graph, serviceSchema } from '@/lib/schema';
 import { breadcrumbSchema } from '@/lib/schema';
 import { LOCALE_DATE, pathIn, type Locale } from '@/lib/locale';
-import { t } from '@/lib/ui';
-import { articleAuthor, getNavPaths, sectionCrumb, type Doc } from '@/lib/content';
+import { href, t } from '@/lib/ui';
+import {
+  articleAuthor,
+  getNavPaths,
+  getPracticeAreas,
+  sectionCrumb,
+  type Doc,
+} from '@/lib/content';
+import { localiseBlocks } from '@/lib/localise-links';
 import { TEAM_PAGE_SLUG, TeamSection } from '@/components/TeamSection';
 import { CaseStudies } from '@/components/insights/CaseStudies';
 import { HEADER_WITH_PHOTO, HeaderPhoto } from '@/components/HeaderPhoto';
@@ -25,9 +32,21 @@ import { HEADER_WITH_PHOTO, HeaderPhoto } from '@/components/HeaderPhoto';
  * string table, so the link means the same thing in every language.
  *
  * DELIBERATELY NOT USED BY (en). The English route renders a materially richer
- * template — related services from getPracticeAreas, a tel: call to action, a
- * published date — and folding those together is a separate decision about the
- * highest-traffic route on the site, not a side effect of adding a language.
+ * template — a tel: call to action beside the text — and folding those together
+ * is a separate decision about the highest-traffic route on the site, not a
+ * side effect of adding a language.
+ *
+ * Two things the English template had and this one lacked were added on
+ * 2026-12-15, because they are links and not decoration. A service page here
+ * linked to nothing but Home and Contact: no sibling services, and no way up
+ * to its group except the header menu.
+ *
+ * - The breadcrumb names the service's group: Home / group / service.
+ * - Services list their siblings beside the text, and a group lists its
+ *   services, from the same getPracticeAreas the header menu is built from.
+ *
+ * Links typed into the page text also follow the page's language now; see
+ * lib/localise-links.ts.
  */
 export async function DocumentArticle({
   doc,
@@ -43,9 +62,33 @@ export async function DocumentArticle({
   const home = pathIn('/', locale);
   const self = pathIn(`/${doc.slug}`, locale);
   // getNavPaths is the same cached call the header makes, so no extra request.
-  const section = sectionCrumb(doc, locale, await getNavPaths(locale));
+  const navPaths = await getNavPaths(locale);
+  const section = sectionCrumb(doc, locale, navPaths);
   // The lawyer named in the byline, so the Article markup names them too.
   const author = await articleAuthor(doc, locale);
+
+  /*
+    A service's group, and the other services in it. Only services and groups
+    ask: an article has no group. getPracticeAreas is the request the header
+    already made for its menu, in the menu's order.
+  */
+  const isArea = doc.kind === 'practice-area';
+  const areaSlug = isArea ? doc.slug : doc.practiceArea?.slug;
+  const area = areaSlug
+    ? (await getPracticeAreas(locale)).find((a) => a.slug === areaSlug)
+    : undefined;
+  const siblings = (area?.children ?? []).filter((c) => c.slug !== doc.slug);
+  const related = area && siblings.length > 0 ? { area, siblings } : null;
+  const group =
+    !isArea && doc.practiceArea
+      ? {
+          name: doc.practiceArea.title,
+          path: href(locale, `/${doc.practiceArea.slug}`, navPaths),
+        }
+      : null;
+
+  // Links in the text go to this language's pages wherever those exist.
+  const blocks = localiseBlocks(doc.blocks, locale, navPaths);
 
   return (
     <article>
@@ -54,6 +97,7 @@ export async function DocumentArticle({
           breadcrumbSchema([
             { name: s.home, path: home },
             ...(section ? [section] : []),
+            ...(group ? [group] : []),
             { name: doc.title, path: self },
           ]),
           /*
@@ -83,6 +127,16 @@ export async function DocumentArticle({
                 </span>
                 <Link href={section.path} className="hover:text-ink">
                   {section.name}
+                </Link>
+              </>
+            )}
+            {group && (
+              <>
+                <span aria-hidden className="mx-2">
+                  /
+                </span>
+                <Link href={group.path} className="hover:text-ink">
+                  {group.name}
                 </Link>
               </>
             )}
@@ -131,14 +185,59 @@ export async function DocumentArticle({
         </div>
       </header>
 
-      <div className="site-container section">
-        <div className="max-w-[46rem]">
-          {doc.blocks.length > 0 ? (
-            <BlockRenderer blocks={doc.blocks} />
+      {/*
+        One column, or two where there are services to list. The text keeps its
+        46rem measure either way; the list takes the space that measure leaves
+        over on a wide screen and follows the text on a narrow one.
+      */}
+      <div
+        className={`site-container section ${
+          related ? 'grid gap-12 lg:grid-cols-[minmax(0,46rem)_1fr] lg:gap-16' : ''
+        }`}
+      >
+        {/* min-w-0: without it a wide table stretches the grid column on a phone. */}
+        <div className="min-w-0 max-w-[46rem]">
+          {blocks.length > 0 ? (
+            <BlockRenderer blocks={blocks} />
           ) : (
             <p className="text-muted">{s.noContent}</p>
           )}
         </div>
+
+        {related && (
+          <aside className="lg:sticky lg:top-28 lg:self-start">
+            <nav
+              aria-label={isArea ? s.servicesInThisArea : s.relatedServices}
+              className="border-t border-line pt-6"
+            >
+              <h2 className="eyebrow text-muted">
+                {isArea ? s.servicesInThisArea : s.relatedServices}
+              </h2>
+              {/* Ten at most, as on the English template. */}
+              <ul className="mt-4 flex flex-col">
+                {related.siblings.slice(0, 10).map((child) => (
+                  <li key={child.slug} className="border-b border-line-soft last:border-0">
+                    <Link
+                      href={href(locale, `/${child.slug}`, navPaths)}
+                      className="block py-2.5 text-[0.9375rem] leading-snug text-body transition-colors hover:text-ink"
+                    >
+                      {child.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {/* Up to the group, under its own name: no invented wording. */}
+              {!isArea && (
+                <Link
+                  href={href(locale, `/${related.area.slug}`, navPaths)}
+                  className="mt-4 inline-block font-display text-sm font-600 underline decoration-faint underline-offset-4 hover:decoration-ink"
+                >
+                  {related.area.title}
+                </Link>
+              )}
+            </nav>
+          </aside>
+        )}
       </div>
 
       {doc.slug === TEAM_PAGE_SLUG && <TeamSection locale={locale} />}

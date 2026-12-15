@@ -54,6 +54,12 @@ Everything locale-shaped is a `Record<Locale, …>` table in `src/lib/locale.ts`
 Adding a locale = widen `LOCALES`, fix the compile errors it names. Never write
 `locale === 'ar' ? … : …` — that pattern shipped four separate bugs.
 
+Links typed into CMS text are moved into the page's language at render time
+(`localiseBlocks()` in `src/lib/localise-links.ts`, called by
+`DocumentArticle`), but only when that exact page exists in the locale, the
+same rule `href()` follows. German page text held 165 links to English pages
+before this (Dec 2026). English pages are never rewritten.
+
 Two different availability sets, deliberately:
 
 - `getNavPaths(locale)` — CMS content **plus** literal routes. What `href()`
@@ -164,6 +170,11 @@ compares production against your local sqlite CMS and false-passes.
 - `REVALIDATE_SECRET` lives in the Strapi **webhook row** (Settings →
   Webhooks → Headers), not in any `.env`.
 - A trailing space/slash in `STRAPI_URL` breaks every image, not the API.
+- The sitemap is `src/app/sitemap.xml/route.ts`, a plain route handler like
+  `/rss.xml`, **not** `app/sitemap.ts`. As the file convention it never
+  refreshed on Vercel: the build's copy was served for two days with an etag,
+  `x-vercel-cache: HIT`, while the feed regenerated normally. Next's generated
+  handler sets its own `Cache-Control`; ours sets none. Don't move it back.
 
 Full history and the DNS/cutover runbook: `DEPLOYMENT.md`.
 

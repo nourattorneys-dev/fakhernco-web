@@ -1,4 +1,3 @@
-import type { MetadataRoute } from 'next';
 import {
   getCategories,
   getDatedPosts,
@@ -11,6 +10,30 @@ import { SITE } from '@/lib/site';
 import { DEFAULT_LOCALE, LOCALES, pathIn, type Locale } from '@/lib/locale';
 
 export const revalidate = 3600;
+
+/*
+  A plain route handler, like /rss.xml, and NOT Next's `sitemap.ts` file
+  convention. That is deliberate.
+
+  As `app/sitemap.ts` this file never refreshed in production. Two days after
+  the 2026-12-12 deploy the live sitemap was still the copy from that build:
+  the same etag, `x-vercel-cache: HIT` with an age of 41 hours, and none of the
+  five pages published on 13 December. /rss.xml and /llms.txt, built from the
+  same CMS calls on the same deploy, went STALE and regenerated as they should.
+
+  The difference between them: the handler Next generates for the file
+  convention answers with its own `Cache-Control: public, max-age=0,
+  must-revalidate`, and Vercel then served the stored copy with an etag and a
+  last-modified, the way it serves /robots.txt, a file that never expires.
+  Neither `revalidate` above nor the publish webhook's
+  revalidatePath('/sitemap.xml') replaced it. A handler that sets no
+  Cache-Control of its own is cached the way the feed is.
+
+  The XML below is byte-for-byte what the file convention produced: loc,
+  lastmod, priority, one tag per line.
+*/
+
+type Entry = { url: string; lastModified?: Date; priority: number };
 
 /** The latest of some CMS timestamps, or undefined when none is known. */
 function latest(...stamps: (string | null | undefined)[]): Date | undefined {
@@ -32,7 +55,7 @@ function latest(...stamps: (string | null | undefined)[]): Date | undefined {
  * a category archive follows its newest article. Where no date is known the
  * field is left out, which Google prefers to a guess.
  */
-async function localeEntries(locale: Locale): Promise<MetadataRoute.Sitemap> {
+async function localeEntries(locale: Locale): Promise<Entry[]> {
   const isDefault = locale === DEFAULT_LOCALE;
   const [pages, areas, posts, caseStudies, team] = await Promise.all([
     getDatedSlugs('pages', locale),
@@ -50,11 +73,7 @@ async function localeEntries(locale: Locale): Promise<MetadataRoute.Sitemap> {
   ]);
   const categories = posts.length ? await getCategories(locale) : [];
 
-  const entry = (
-    path: string,
-    priority: number,
-    lastModified?: Date,
-  ): MetadataRoute.Sitemap[number] => ({
+  const entry = (path: string, priority: number, lastModified?: Date): Entry => ({
     url: `${SITE}${pathIn(path, locale)}`,
     ...(lastModified ? { lastModified } : {}),
     priority,
@@ -112,7 +131,11 @@ async function localeEntries(locale: Locale): Promise<MetadataRoute.Sitemap> {
   ];
 }
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+/** A URL as XML text. Slugs are plain today; this keeps a stray & from breaking the file. */
+const xmlText = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+export async function GET() {
   /*
     Every locale, rather than Arabic by name.
 
@@ -124,7 +147,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     One locale after another, not all at once: the CMS is a small shared box
     and each locale is already five requests side by side.
   */
-  const all: MetadataRoute.Sitemap = [];
+  const all: Entry[] = [];
   for (const locale of LOCALES) all.push(...(await localeEntries(locale)));
-  return all;
+
+  const urls = all
+    .map(
+      (e) =>
+        `<url>\n<loc>${xmlText(e.url)}</loc>\n` +
+        (e.lastModified ? `<lastmod>${e.lastModified.toISOString()}</lastmod>\n` : '') +
+        `<priority>${e.priority}</priority>\n</url>\n`,
+    )
+    .join('');
+  const xml =
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    urls +
+    '</urlset>\n';
+
+  // Content-Type only, as /rss.xml does. See the note at the top of the file.
+  return new Response(xml, { headers: { 'Content-Type': 'application/xml' } });
 }
