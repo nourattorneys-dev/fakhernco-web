@@ -2,8 +2,21 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { clamp, getTeamProfile, localesFor, teamProfilePath } from '@/lib/content';
-import { alternatesFor, LOCALE_OG, pageTitle, pathIn, type Locale } from '@/lib/locale';
+import {
+  clamp,
+  getArticlesByAuthor,
+  getTeamProfile,
+  localesFor,
+  teamProfilePath,
+} from '@/lib/content';
+import {
+  alternatesFor,
+  LOCALE_DATE,
+  LOCALE_OG,
+  pageTitle,
+  pathIn,
+  type Locale,
+} from '@/lib/locale';
 import { breadcrumbSchema, graph, profilePageSchema, SITE_NAME } from '@/lib/schema';
 import { JsonLd } from '@/components/JsonLd';
 import { LIST_SEP, TEAM_PAGE_SLUG } from '@/components/TeamSection';
@@ -60,6 +73,9 @@ export async function TeamProfile({ slug, locale }: { slug: string; locale: Loca
   const home = pathIn('/', locale);
   const teamPage = pathIn(`/${TEAM_PAGE_SLUG}`, locale);
   const self = pathIn(teamProfilePath(m.slug), locale);
+  // The articles whose byline names this lawyer. None in a language without
+  // articles (German), and none for a member who has not written one.
+  const articles = (await getArticlesByAuthor(locale)).get(m.slug) ?? [];
 
   return (
     <article>
@@ -136,6 +152,36 @@ export async function TeamProfile({ slug, locale }: { slug: string; locale: Loca
               </p>
             ))}
           </div>
+          {/*
+            The lawyer's own articles. The byline on each article already
+            links here; this is the link back, so a reader on the profile can
+            reach the work and each article gains a link from its author's page.
+          */}
+          {articles.length > 0 && (
+            <section className="mt-12 border-t border-line pt-8">
+              <h2 className="text-2xl leading-snug">{s.team.articlesBy(m.name)}</h2>
+              <ul className="mt-4 flex flex-col">
+                {articles.map((a) => (
+                  <li key={a.slug} className="border-b border-line-soft last:border-0">
+                    <Link href={pathIn(`/${a.slug}`, locale)} className="group block py-3.5">
+                      <span className="block text-[1.0625rem] leading-snug text-ink underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-ink">
+                        {a.title}
+                      </span>
+                      {a.date && (
+                        <time dateTime={a.date} className="mt-1 block text-sm text-muted">
+                          {new Date(a.date).toLocaleDateString(LOCALE_DATE[locale], {
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric',
+                          })}
+                        </time>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <Link
             href={teamPage}
             className="mt-10 inline-block font-display text-sm font-600 underline decoration-faint underline-offset-4 hover:decoration-ink"

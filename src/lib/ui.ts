@@ -156,6 +156,8 @@ export const UI = {
       teamPage: 'Meet Your Advocates',
       languages: 'Languages',
       backToTeam: 'Back to the team',
+      /** Heading over a lawyer's own articles on their profile page. */
+      articlesBy: (name: string) => `Articles by ${name}`,
     },
 
     /** The Legal Insights hub, its pages and category archives. */
@@ -376,6 +378,7 @@ export const UI = {
       teamPage: 'تعرّف على فريقكم القانوني',
       languages: 'اللغات',
       backToTeam: 'العودة إلى الفريق',
+      articlesBy: (name: string) => `مقالات بقلم ${name}`,
     },
 
     /*
@@ -593,6 +596,7 @@ export const UI = {
       teamPage: 'Lernen Sie Ihre Anwälte kennen',
       languages: 'Sprachen',
       backToTeam: 'Zurück zum Team',
+      articlesBy: (name: string) => `Beiträge von ${name}`,
     },
 
     /*

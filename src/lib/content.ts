@@ -1041,6 +1041,67 @@ export async function articleAuthor(doc: Doc, locale: Locale = DEFAULT_LOCALE): 
   return { name: written, path: null, jobTitle: null };
 }
 
+/**
+ * Each lawyer's articles, newest first, keyed by their team slug.
+ *
+ * A profile page listed nothing the lawyer had written, and an article's
+ * byline was the only link between the two (link review, 2026-12-13). Posts
+ * have no author field, so this reads the same byline articleAuthor() reads,
+ * for every post at once: the first paragraph, short, with exactly one link to
+ * a profile.
+ *
+ * "First paragraph" and not "first block", because the query asks for
+ * paragraphs only. Strapi cannot filter on text inside the block zone (it
+ * answers 400), and it cannot return just the first block, so every paragraph
+ * of every post comes back: about 0.3 MB per 40 posts. That is why this is
+ * kept for STRUCTURE_REVALIDATE (30 minutes) rather than the usual 300 s, and
+ * why the pages are 40 and not 100: Next does not keep a response over 2 MB.
+ * A new article therefore reaches its author's profile within half an hour.
+ *
+ * Replace this with a real `author` relation on posts when the CMS gets one.
+ *
+ * A failure returns no articles instead of throwing. The list is an extra on
+ * the profile; it must not fail a build or take a profile page down.
+ */
+export const getArticlesByAuthor = cache(async (locale: Locale): Promise<Map<string, Summary[]>> => {
+  const byAuthor = new Map<string, Summary[]>();
+  let rows: Record<string, any>[];
+  try {
+    rows = await strapiFetchAll<Record<string, any>>(
+      'posts',
+      {
+        locale,
+        'fields[0]': 'title',
+        'fields[1]': 'slug',
+        'fields[2]': 'publishedDate',
+        'populate[blocks][on][blocks.paragraph][fields][0]': 'html',
+        'sort[0]': 'publishedDate:desc',
+      },
+      40,
+      { revalidate: STRUCTURE_REVALIDATE },
+    );
+  } catch (err) {
+    console.error(
+      `[content] getArticlesByAuthor(${locale}) failed; profiles render without their article list. ` +
+        `Cause: ${err instanceof Error ? err.message : String(err)}`,
+    );
+    return byAuthor;
+  }
+
+  for (const row of rows) {
+    const first = String(row.blocks?.[0]?.html ?? '');
+    const text = first.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    const links = [...first.matchAll(PROFILE_LINK)];
+    if (links.length !== 1 || text.length > 120 || !row.slug) continue;
+    const slug = links[0][1];
+    byAuthor.set(slug, [
+      ...(byAuthor.get(slug) ?? []),
+      { title: row.title, slug: row.slug, date: row.publishedDate ?? null },
+    ]);
+  }
+  return byAuthor;
+});
+
 /** Clamp to roughly what Google renders, on a word boundary. */
 export function clamp(text: string, max = 160): string {
   const flat = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
