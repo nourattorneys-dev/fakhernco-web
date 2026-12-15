@@ -165,6 +165,30 @@ export async function Homepage({ locale = 'en' }: { locale?: Locale }) {
       )}
 
       {/*
+        The partners band: the law firm Fakher & Co works with, named in the
+        homepage's own content and not only in the footer. Low on the page on
+        purpose. The link goes through href(), so a language without the
+        Partners page would get the English one rather than a 404.
+      */}
+      {
+        <section className="border-t border-line bg-surface-alt">
+          <div className="site-container section-tight">
+            <p className="eyebrow text-ink">{s.partnersBand.eyebrow}</p>
+            <h2 className="mt-4 text-section">{s.partnersBand.heading}</h2>
+            <p className="mt-4 max-w-[62ch] text-start text-lg leading-relaxed text-body">
+              {s.partnersBand.body}
+            </p>
+            <Link
+              href={href(locale, '/our-partners', localePaths)}
+              className="mt-6 inline-block font-display text-sm font-600 underline decoration-faint underline-offset-4 hover:decoration-ink"
+            >
+              {s.partnersBand.link}
+            </Link>
+          </div>
+        </section>
+      }
+
+      {/*
         The insights teaser self-hides when there are no posts in this locale,
         which is currently the case for Arabic — none of the articles have
         been translated. Showing English article cards on an Arabic page would

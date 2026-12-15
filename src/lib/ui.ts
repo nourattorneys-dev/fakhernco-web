@@ -147,6 +147,19 @@ export const UI = {
     // Homepage
     insightsHeading: 'Guidance on UAE law',
     allArticles: (n: number) => `All ${n} articles`,
+    /**
+     * The partners band low on the homepage (the firm's instruction,
+     * 2026-12-15: the homepage content should name the law firm partner; it
+     * does not have to be at the top). Same facts and wording as the Partners
+     * page, /our-partners. "Law firm" describes the partner only; see
+     * `partnerLawFirm` above.
+     */
+    partnersBand: {
+      eyebrow: 'Our Partners',
+      heading: 'Our law firm partner',
+      body: 'Fakher & Co is a legal consultancy. Our partner law firm, Rafeeah Alshehhi Law Firm in Abu Dhabi, represents our clients before the UAE courts and provides private notary services. We also work with the member firms of the SKP Business Federation.',
+      link: 'Meet our partners',
+    },
 
     /** The team grid on /meet-your-advocates. */
     team: {
@@ -369,6 +382,12 @@ export const UI = {
     // Homepage
     insightsHeading: 'إرشادات في القانون الإماراتي',
     allArticles: (n: number) => `جميع المقالات (${n})`,
+    partnersBand: {
+      eyebrow: 'شركاؤنا',
+      heading: 'مكتب المحاماة الشريك',
+      body: 'فاخر ومشاركوه مكتب استشارات قانونية. يمثّل مكتب المحاماة الشريك لنا، مكتب رفيعه الشحي للمحاماة في أبوظبي، عملاءنا أمام محاكم دولة الإمارات ويقدّم خدمات الكاتب العدل الخاص. ونعمل كذلك مع الشركات الأعضاء في اتحاد SKP للأعمال.',
+      link: 'تعرّف على شركائنا',
+    },
 
     // The firm's own wording from the WordPress team page.
     team: {
@@ -588,6 +607,12 @@ export const UI = {
     // Homepage
     insightsHeading: 'Orientierung im Recht der VAE',
     allArticles: (n: number) => `Alle ${n} Beiträge`,
+    partnersBand: {
+      eyebrow: 'Unsere Partner',
+      heading: 'Unsere Partnerkanzlei',
+      body: 'Fakher & Co ist eine Rechtsberatung. Unsere Partnerkanzlei, die Rafeeah Alshehhi Law Firm in Abu Dhabi, vertritt unsere Mandanten vor den Gerichten der VAE und erbringt Privatnotar-Leistungen. Außerdem arbeiten wir mit den Mitgliedsfirmen der SKP Business Federation zusammen.',
+      link: 'Unsere Partner kennenlernen',
+    },
 
     team: {
       eyebrow: 'Unser Team',
