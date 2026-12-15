@@ -12,22 +12,29 @@ import { DEFAULT_LOCALE, LOCALES, pathIn, type Locale } from '@/lib/locale';
 export const revalidate = 3600;
 
 /*
-  A plain route handler, like /rss.xml, and NOT Next's `sitemap.ts` file
-  convention. That is deliberate.
+  THE SITEMAP, AT A PATH THAT IS NOT /sitemap.xml ON PURPOSE.
 
-  As `app/sitemap.ts` this file never refreshed in production. Two days after
-  the 2026-12-12 deploy the live sitemap was still the copy from that build:
-  the same etag, `x-vercel-cache: HIT` with an age of 41 hours, and none of the
-  five pages published on 13 December. /rss.xml and /llms.txt, built from the
-  same CMS calls on the same deploy, went STALE and regenerated as they should.
+  Readers and Google still fetch /sitemap.xml: next.config.ts rewrites that
+  address to this route. Do not move this file back to `app/sitemap.ts` or to
+  `app/sitemap.xml/route.ts`.
 
-  The difference between them: the handler Next generates for the file
-  convention answers with its own `Cache-Control: public, max-age=0,
-  must-revalidate`, and Vercel then served the stored copy with an etag and a
-  last-modified, the way it serves /robots.txt, a file that never expires.
-  Neither `revalidate` above nor the publish webhook's
-  revalidatePath('/sitemap.xml') replaced it. A handler that sets no
-  Cache-Control of its own is cached the way the feed is.
+  Vercel's Next.js builder decides by NAME. Its metadata rules match any route
+  ending in /sitemap.xml (also /robots.txt, /favicon.ico, the manifest and the
+  icon files) and deploy the copy made at build time as a fixed file. The
+  `revalidate` above and the publish webhook's revalidatePath never reach it,
+  because there is no function behind the address to run again.
+
+  How it showed: two days after the 2026-12-12 deploy the live sitemap was
+  still that build's copy, with an etag and a last-modified like /robots.txt,
+  `x-vercel-cache: HIT` at an age of 41 hours, and none of the five pages
+  published on 13 December. /rss.xml and /llms.txt, built from the same CMS
+  calls on the same deploy, went STALE and regenerated as they should.
+
+  Moving the code into a plain route handler at /sitemap.xml (commit 818e929)
+  changed nothing: in the deployment's output list (`vercel api
+  /v1/deployments/<id>/builds`) rss.xml was a function with a prerender, and
+  sitemap.xml was not in the list at all. So the route has another name, and
+  the public address is a rewrite.
 
   The XML below is byte-for-byte what the file convention produced: loc,
   lastmod, priority, one tag per line.
@@ -164,6 +171,6 @@ export async function GET() {
     urls +
     '</urlset>\n';
 
-  // Content-Type only, as /rss.xml does. See the note at the top of the file.
+  // Content-Type only, as /rss.xml does.
   return new Response(xml, { headers: { 'Content-Type': 'application/xml' } });
 }

@@ -131,8 +131,12 @@ export async function POST(request: Request) {
     unrecognised locale. They are refreshed BEFORE the early return below for
     that reason; hanging them off the mapped-paths branch meant an unmapped
     event silently stopped refreshing the feed too.
+
+    The sitemap's route is /sitemap-data.xml; /sitemap.xml is a rewrite to it
+    (next.config.ts). Revalidating the public address does nothing: the cached
+    page is stored under the route's own path.
   */
-  revalidatePath('/sitemap.xml');
+  revalidatePath('/sitemap-data.xml');
   revalidatePath('/rss.xml');
 
 

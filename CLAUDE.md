@@ -170,11 +170,14 @@ compares production against your local sqlite CMS and false-passes.
 - `REVALIDATE_SECRET` lives in the Strapi **webhook row** (Settings →
   Webhooks → Headers), not in any `.env`.
 - A trailing space/slash in `STRAPI_URL` breaks every image, not the API.
-- The sitemap is `src/app/sitemap.xml/route.ts`, a plain route handler like
-  `/rss.xml`, **not** `app/sitemap.ts`. As the file convention it never
-  refreshed on Vercel: the build's copy was served for two days with an etag,
-  `x-vercel-cache: HIT`, while the feed regenerated normally. Next's generated
-  handler sets its own `Cache-Control`; ours sets none. Don't move it back.
+- The sitemap's route is `src/app/sitemap-data.xml/route.ts`, and
+  `/sitemap.xml` is a rewrite to it in `next.config.ts`. Vercel's builder
+  deploys any route whose path ends in `/sitemap.xml` as a fixed file from the
+  build (it does the same for `/robots.txt`), so `revalidate` and the publish
+  webhook never refreshed it: the 12 Dec 2026 build's copy was still live two
+  days later. Neither `app/sitemap.ts` nor `app/sitemap.xml/route.ts` works.
+  Check with `vercel api /v1/deployments/<id>/builds`: the route must appear
+  as a function with a prerender, as `rss.xml` does.
 
 Full history and the DNS/cutover runbook: `DEPLOYMENT.md`.
 

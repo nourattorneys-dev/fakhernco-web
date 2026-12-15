@@ -236,6 +236,25 @@ export default function config(phase: string): NextConfig {
     // the legacy-URL redirects. See the note there.
     skipTrailingSlashRedirect: true,
 
+    /*
+      /sitemap.xml is served by the route at /sitemap-data.xml.
+
+      Vercel deploys any Next route whose path ends in /sitemap.xml as a fixed
+      file made at build time, whatever its `revalidate` says, so a sitemap at
+      that path listed nothing published after the last deploy. The route has
+      another name and keeps regenerating like /rss.xml; this keeps the
+      address everyone uses. Full story in src/app/sitemap-data.xml/route.ts.
+
+      beforeFiles, so nothing that might one day sit at /sitemap.xml wins.
+    */
+    async rewrites() {
+      return {
+        beforeFiles: [{ source: "/sitemap.xml", destination: "/sitemap-data.xml" }],
+        afterFiles: [],
+        fallback: [],
+      };
+    },
+
     async headers() {
       return [
         {
