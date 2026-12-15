@@ -84,7 +84,7 @@ export default async function ContactPage() {
           ))}
           <div className="border-t border-line pt-5 text-sm text-body">
             <p className="font-display font-600 text-ink">Office hours</p>
-            <p className="mt-1">Saturday – Friday, 8AM – 8PM (GST). Closed Sunday.</p>
+            <p className="mt-1">Monday – Friday, 8AM – 8PM (GST).</p>
           </div>
         </aside>
       </div>

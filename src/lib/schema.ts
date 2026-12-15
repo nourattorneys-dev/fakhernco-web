@@ -99,14 +99,16 @@ export function organizationSchema() {
     telephone: OFFICES.map((o) => o.phone),
     openingHoursSpecification: {
       '@type': 'OpeningHoursSpecification',
-      // Sunday to Thursday, per the firm's own contact page. The site said
-      // Monday to Friday everywhere, which is the Western week, not theirs —
-      // and in structured data a wrong opening time shows in Google's own
-      // business panel, telling people the office is shut when it is open.
-      // Open six days, closed Sunday. Structured data feeds Google's business
+      // Monday to Friday, 8 am to 8 pm: the firm's instruction of 2026-12-15.
+      // Until then the site gave the hours four ways at once (Saturday to
+      // Friday in the header, "closed Sunday" on the contact page, Sunday to
+      // Thursday in the contact page's description, Monday to Saturday in the
+      // service pages and here). Change them together: the header and contact
+      // strings are in lib/ui.ts and (en)/contact-us, the service-page
+      // sentences are in the CMS. Structured data feeds Google's business
       // panel, so a wrong day here tells a searcher the office is shut when it
       // is open — or open when nobody is there.
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
       opens: '08:00',
       closes: '20:00',
     },
