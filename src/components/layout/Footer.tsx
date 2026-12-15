@@ -59,9 +59,16 @@ export async function Footer({ locale = 'en' }: { locale?: Locale } = {}) {
             The partner law firm, on every page. An ordinary link, not
             nofollow: it is a real working relationship, named once. See
             `partnerLawFirm` in ui.ts for what the wording may and may not say.
+
+            The label goes to our own Partners page (/our-partners, a CMS page
+            that is also in the About menu through `aboutLinks`); the name goes
+            to the partner's site.
           */}
           <p className="mt-4 text-sm text-body">
-            {s.partnerLawFirm.label}:{' '}
+            <Link href={L('/our-partners')} className="hover:text-ink">
+              {s.partnerLawFirm.label}
+            </Link>
+            :{' '}
             <a
               href={s.partnerLawFirm.url}
               target="_blank"
