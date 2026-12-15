@@ -76,6 +76,22 @@ export const UI = {
       'the-client-advantage': 'The client advantage',
     },
     offices: 'Offices',
+    /**
+     * The law firm Fakher & Co works with, named in the footer of every page
+     * (the firm's instruction, 2026-12-15). Rafeeah Alshehhi Law Firm
+     * represents our clients before the UAE courts, provides private notary
+     * services, and the two refer clients to each other.
+     *
+     * The LABEL describes the partner. Fakher & Co itself is a legal
+     * consultancy and is never called a law firm, a Kanzlei or مكتب محاماة,
+     * here or anywhere else. The name and spelling are the partner's own, from
+     * rafeeahadvocates.com; its site has English and Arabic only.
+     */
+    partnerLawFirm: {
+      label: 'Partner law firm',
+      name: 'Rafeeah Alshehhi Law Firm',
+      url: 'https://rafeeahadvocates.com/en',
+    },
     privacy: 'Privacy policy',
     rightsReserved: 'All rights reserved.',
 
@@ -298,6 +314,11 @@ export const UI = {
       'the-client-advantage': 'مزايا العميل',
     },
     offices: 'المكاتب',
+    partnerLawFirm: {
+      label: 'مكتب المحاماة الشريك',
+      name: 'مكتب رفيعه الشحي للمحاماة',
+      url: 'https://rafeeahadvocates.com/ar',
+    },
     privacy: 'سياسة الخصوصية',
     rightsReserved: 'جميع الحقوق محفوظة.',
 
@@ -510,6 +531,11 @@ export const UI = {
       'the-client-advantage': 'Ihr Vorteil als Mandant',
     },
     offices: 'Standorte',
+    partnerLawFirm: {
+      label: 'Partnerkanzlei',
+      name: 'Rafeeah Alshehhi Law Firm',
+      url: 'https://rafeeahadvocates.com/en',
+    },
     privacy: 'Datenschutzerklärung',
     rightsReserved: 'Alle Rechte vorbehalten.',
 

@@ -55,6 +55,22 @@ export async function Footer({ locale = 'en' }: { locale?: Locale } = {}) {
         <div>
           <p className="font-display text-lg font-semibold text-ink">{site.siteName}</p>
           <p className="mt-2 text-sm text-body">{site.footerText}</p>
+          {/*
+            The partner law firm, on every page. An ordinary link, not
+            nofollow: it is a real working relationship, named once. See
+            `partnerLawFirm` in ui.ts for what the wording may and may not say.
+          */}
+          <p className="mt-4 text-sm text-body">
+            {s.partnerLawFirm.label}:{' '}
+            <a
+              href={s.partnerLawFirm.url}
+              target="_blank"
+              rel="noopener"
+              className="font-medium text-ink underline decoration-faint underline-offset-4 hover:decoration-ink"
+            >
+              {s.partnerLawFirm.name}
+            </a>
+          </p>
         </div>
 
         <div>
