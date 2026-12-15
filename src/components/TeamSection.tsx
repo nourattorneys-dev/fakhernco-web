@@ -11,6 +11,14 @@ export const LIST_SEP: Record<Locale, string> = { en: ', ', ar: '، ', de: ', ' 
 export const TEAM_PAGE_SLUG = 'meet-your-advocates';
 
 /**
+ * The founder's team-member entry. He has a profile page like everyone else
+ * (/meet-your-advocates/ahmed-fakher, since 2026-12-15) but is not a card in
+ * the grid: the team page presents him in its own leadership section above it,
+ * and an eleventh card would also break the 3-2-3-2 rows.
+ */
+export const FOUNDER_SLUG = 'ahmed-fakher';
+
+/**
  * Wide screens: rows of three, then two, repeating (3-2-3-2), the firm's
  * choice on 2026-12-07, when the team grew to ten.
  *
@@ -45,14 +53,14 @@ function lgPlacement(count: number): string[] {
  * Rows of 3, 2, 3, 2 on desktop, two per row on tablets, one on phones.
  *
  * Read from the CMS team-member collection, sorted by `order`. The founder
- * is NOT in it: he is the page's own leadership section, which is CMS page
- * content above this grid.
+ * is in the collection (for his profile page) but left out here: he is the
+ * page's own leadership section, which is CMS page content above this grid.
  *
  * Renders nothing when the locale has no team members, so a page in a
  * language the team has not been entered in simply has no grid.
  */
 export async function TeamSection({ locale }: { locale: Locale }) {
-  const members = await getTeamMembers(locale);
+  const members = (await getTeamMembers(locale)).filter((m) => m.slug !== FOUNDER_SLUG);
   if (!members.length) return null;
   const s = t(locale).team;
   const lg = lgPlacement(members.length);
